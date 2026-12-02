@@ -7,21 +7,25 @@
  * `src/lib/demo/ark/mirror.test.ts` fails if the two copies ever differ by a
  * single byte. `src/lib/demo/ark/state.ts` adds the TypeScript types on top.
  *
- * Design rules encoded here (Ark `docs/design.md` v0.8):
+ * Design rules encoded here (Ark `docs/design.md` v0.8 & Spec 1–4):
  *
  * 1. Anything Git can undo is written without a dialog. Vault writes (organise a
- *    note, Collect intake, task board edits, manual task review generation) apply
+ *    note, revise by annotations, Collect intake, Gardener synthesis / checked
+ *    deletion, task board edits, manual task review generation) apply
  *    immediately and append exactly one snapshot carrying its source tag.
- *    `undoSnapshot` puts the exact previous bytes back and marks that snapshot
- *    reverted; the history list itself is never rewritten.
+ *    `undoSnapshot` puts the exact previous bytes (and coupled annotation state)
+ *    back and marks that snapshot reverted; the history list itself is never rewritten.
  * 2. External, irreversible writes stop at a confirmation. Mail via Tencent
  *    AgentMail always becomes a `pendingAction` with `status: 'pending'`; only an
  *    explicit approve sends it, and a reject backfills the refusal with no
  *    external effect.
- * 3. Inferred memory never enters the 2k resident layer and always renders with
+ * 3. Knowledge Gardener can synthesize mature notes and propose deletions, but
+ *    never executes `delete` autonomously — deletions run only on user-checked
+ *    items and commit as one `ark(plugin:gardener): POST /delete` snapshot.
+ * 4. Inferred memory never enters the 2k resident layer and always renders with
  *    `[推测，未确认]`. Confirming records the `via` channel; downgrading by
  *    channel bulk-reverts only that host's confirmed entries.
- * 4. A cross-host Live State save checks `baseRev === thread.rev`. A stale
+ * 5. A cross-host Live State save checks `baseRev === thread.rev`. A stale
  *    `baseRev` never overwrites: it lands in `thread.pendingConflicts`.
  *
  * Everything is pure and deterministic (no Date.now, no Math.random — a
@@ -54,22 +58,49 @@ export const ARK_TASKS_WEEK_DATES = [
 
 export const ARK_HOSTS = ['obsidian', 'claude-code', 'dsh', 'astrbot-qq', 'agentmail']
 
-export const ARK_WORKSPACE_TABS = ['note', 'collect', 'tasks', 'channels']
-export const ARK_SIDEBAR_TABS = ['chat', 'history', 'memory', 'settings']
+/** Left workspace = Obsidian Vault notes + Multi-host topology. */
+export const ARK_WORKSPACE_TABS = ['note', 'channels']
+
+/** Right sidebar = real Ark Obsidian plugin tabs (Spec 1–4). */
+export const ARK_SIDEBAR_TABS = [
+  'chat',
+  'history',
+  'memory',
+  'annotations',
+  'collect',
+  'gardener',
+  'tasks',
+  'settings'
+]
+
+export const ARK_ANNOTATION_TAGS = ['rewrite', 'verify', 'expand', 'delete', 'idea']
 
 /** The action names the reducer understands; the tests pin this list. */
 export const ARK_ACTION_TYPES = [
   'set-workspace-tab',
   'set-sidebar-tab',
+  'open-note',
   'organize-note',
+  'add-annotation',
+  'toggle-annotation-status',
+  'delete-annotation',
+  'revise-annotations',
   'undo-latest',
   'undo-snapshot',
   'collect-submit',
   'collect-finish',
   'collect-retry',
+  'gardener-plan',
+  'gardener-toggle-candidate',
+  'gardener-discard-cluster',
+  'gardener-synthesize',
+  'gardener-toggle-deletion',
+  'gardener-execute-delete',
   'create-task',
   'move-task',
   'generate-task-review',
+  'attach-chat-context',
+  'send-chat-message',
   'run-channel-action',
   'request-agentmail-send',
   'resolve-pending-action',
@@ -93,7 +124,7 @@ export const ARK_CHANNELS = [
     grade: 'verified',
     gradeLabel: '已完成实机验收',
     detail:
-      '2026-11-16 · 8 步人工验收：整理笔记、一轮对话一个快照、确认与驳回推断记忆、外部动作确认卡拒绝后不执行。',
+      '2026-12-02 · Spec 1–4 实机验收：划词批注共笔、词级双栏 Diff 同步撤销、知识园丁勾选删除、采集/任务侧栏。',
     actions: [
       { id: 'organize-note', label: '整理当前笔记' },
       { id: 'inspect-history', label: '查看快照' },
@@ -154,21 +185,27 @@ export const ARK_CHANNELS = [
 
 export const ARK_SCENARIO_META = [
   {
-    id: 'cross-channel-collect-mail',
-    label: '跨端采集到外发拦截',
-    summary: '手机 QQ 投递视频链接 → Collect 入库 → 对话汇总 → 外发停在确认卡',
+    id: 'annotate-and-revise',
+    label: '划词批注共笔与同步撤销',
+    summary: '在笔记划词打批注 → 一键交给 Agent 改稿 → 词级 Diff 核对 → 连正文带批注一键撤销',
+    steps: 2
+  },
+  {
+    id: 'gardener-plan-and-prune',
+    label: '知识园丁整理与勾选删重',
+    summary: '全库规划主题簇 → 确认生成成熟笔记 → 人工勾选重复件后单快照删除',
     steps: 3
   },
   {
-    id: 'vault-write-and-undo',
-    label: '免审批写与单步回滚',
-    summary: '整理笔记免弹窗改写原文 → 历史里看着色 diff → 一键撤销复原',
+    id: 'cross-channel-collect-mail',
+    label: '跨端采集到外发拦截',
+    summary: '手机 QQ 投递链接进右侧采集栏 → 入库摘要 → 外发停在确认卡',
     steps: 3
   },
   {
     id: 'memory-and-concurrency',
     label: '记忆确认与并发保护',
-    summary: '确认一条推断记忆升入常驻层 → 过期 base_rev 落入待合并',
+    summary: '确认推断记忆升入 2k 常驻层 → 过期 base_rev 落入 .pending 待合并',
     steps: 5
   }
 ]
@@ -203,23 +240,71 @@ export function messageTime(at) {
   return `${hh}:${mm}`
 }
 
-/** A line diff good enough to colour: unchanged lines kept as context. */
+/** LCS line diff: unchanged lines stay aligned as context across insertions/deletions. */
 export function diffLines(before, after) {
   const left = before ? before.split('\n') : []
   const right = after ? after.split('\n') : []
-  const out = []
-  const rows = Math.max(left.length, right.length)
-  for (let i = 0; i < rows; i += 1) {
-    const a = left[i]
-    const b = right[i]
-    if (a === b) {
-      if (a !== undefined) out.push(` ${a}`)
-      continue
-    }
-    if (a !== undefined) out.push(`- ${a}`)
-    if (b !== undefined) out.push(`+ ${b}`)
+  const m = left.length
+  const n = right.length
+  if (m * n > 20000) {
+    return [...left.map((l) => `- ${l}`), ...right.map((r) => `+ ${r}`)].join('\n')
   }
+  const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1))
+  for (let i = m - 1; i >= 0; i -= 1) {
+    for (let j = n - 1; j >= 0; j -= 1) {
+      dp[i][j] = left[i] === right[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1])
+    }
+  }
+  const out = []
+  let i = 0
+  let j = 0
+  while (i < m && j < n) {
+    if (left[i] === right[j]) {
+      out.push(` ${left[i]}`)
+      i += 1
+      j += 1
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      out.push(`- ${left[i]}`)
+      i += 1
+    } else {
+      out.push(`+ ${right[j]}`)
+      j += 1
+    }
+  }
+  while (i < m) { out.push(`- ${left[i]}`); i += 1 }
+  while (j < n) { out.push(`+ ${right[j]}`); j += 1 }
   return out.join('\n')
+}
+
+function cloneNote(note) {
+  return { ...note }
+}
+
+function cloneNotes(notes) {
+  return notes.map(cloneNote)
+}
+
+function cloneAnnotation(ann) {
+  return { ...ann }
+}
+
+function cloneAnnotations(annotations) {
+  return annotations.map(cloneAnnotation)
+}
+
+function cloneGardener(gardener) {
+  return {
+    ...gardener,
+    clusters: gardener.clusters.map((cluster) => ({
+      ...cluster,
+      candidates: cluster.candidates.map((cand) => ({ ...cand }))
+    })),
+    jobs: gardener.jobs.map((job) => ({
+      ...job,
+      createdNotes: job.createdNotes ? [...job.createdNotes] : undefined,
+      deletions: job.deletions ? job.deletions.map((del) => ({ ...del })) : undefined
+    }))
+  }
 }
 
 function cloneTask(task) {
@@ -249,6 +334,11 @@ function collectLines(items) {
 
 function commitId(clock, kind) {
   return fnv1a(`${kind}:${clock}:${kind}`)
+}
+
+function syncActiveNote(state, notes, path = state.note.path) {
+  const hit = notes.find((n) => n.path === path) || notes[0]
+  return hit ? cloneNote(hit) : state.note
 }
 
 /* ── V7 Tasks pure domain helpers ──────────────────────────────────────── */
@@ -354,9 +444,35 @@ export function taskYearSummary(tasks, filter = {}) {
 
 /* ── seed data ─────────────────────────────────────────────────────────── */
 
-const NOTE_PATH = '笔记/三体.md'
+const GPT_NOTE_PATH = '笔记/GPT-6.2官方提示词里值得塞进AGENTS.md的4条规则.md'
+const GPT_NOTE_INITIAL = `---
+title: GPT-6.2 官方提示词里值得塞进 AGENTS.md 的 4 条规则
+type: article
+author: 方知录
+tags: [提示词, AGENTS.md, Coding Agent]
+updated: 2026-11-23
+---
 
-const NOTE_INITIAL = `---
+# GPT-6.2 官方提示词里最值得塞进 AGENTS.md 的 4 条规则
+
+## 1. 想让模型说人话
+
+模型的输出常「端着」：要么过度简化丢了专业度，要么铺垫太长找不到重点。
+
+> Use the following prompt if you want to use the model as a collaborator and thought partner for day to day work. Keep technical details and use domain-specific language when they make the explanation more precise.
+
+## 2. 专治「AI 味」和内部黑话泄露
+
+长推理模型或多 Agent 工作流常见尴尬：最终回复里顺手带出思考过程的缩写、工具调用的字段名、跟子 Agent 沟通的内部简写。这条要求把最终回复当成「用户第一次看到这份工作」来写——完全自包含，重新为人类读者组织语言。
+
+## 怎么用
+
+- **Coding Agent / 本地 CLI**：把四段英文提示词合并成一块，放进项目根目录的 \`AGENTS.md\`。
+- **网页版**：塞进 Custom Instructions 或 Project Instructions。
+`
+
+const THREE_BODY_PATH = '笔记/三体.md'
+const THREE_BODY_INITIAL = `---
 title: 三体
 tags: [知识管理]
 updated: 2026-11-23
@@ -369,7 +485,7 @@ updated: 2026-11-23
 - [[方舟计划]]
 `
 
-const NOTE_ORGANISED = `---
+const THREE_BODY_ORGANISED = `---
 title: 三体
 tags: [知识管理, 工作流]
 updated: 2026-11-23
@@ -383,7 +499,197 @@ updated: 2026-11-23
 - [[黑暗森林与最小暴露面]]
 `
 
-const THREAD_SUMMARY = '先把双区八个面板摆出来，再补三个预设剧本；写入一律免审批，靠快照兜底。'
+const CACHE_NOTE_PATH = '验收样例-园丁/缓存失效.md'
+const CACHE_NOTE_CONTENT = `---
+title: 缓存失效策略草稿
+tags: [检索, 缓存]
+---
+
+# 缓存失效
+
+## 内容哈希方案
+
+当源文件字节发生变化时直接按 SHA-256 使旧索引失效，整篇重算分块与向量，避免增量修补漂移。
+`
+
+const CACHE_DUP_PATH = '验收样例-园丁/缓存失效-重复.md'
+const CACHE_DUP_CONTENT = `---
+title: 缓存失效策略草稿（副本）
+tags: [检索]
+---
+
+# 缓存失效
+
+## 内容哈希方案
+
+当源文件字节发生变化时直接按 SHA-256 使旧索引失效，整篇重算分块与向量，避免增量修补漂移。
+`
+
+const MATURE_CACHE_PATH = '整理/缓存按内容哈希失效：整篇重算的取舍.md'
+const MATURE_CACHE_CONTENT = `---
+title: 缓存按内容哈希失效：整篇重算的取舍
+tags: [成熟笔记, 检索, 知识园丁]
+updated: 2026-12-02
+---
+
+# 缓存按内容哈希失效：整篇重算的取舍
+
+## 核心结论
+
+对千篇级个人知识库，按文件内容 SHA-256 触发整篇重算比局部增量修补更稳：零状态漂移、实现简单、单篇重建耗时在毫秒级。
+
+## 来源清单
+
+- [[验收样例-园丁/缓存失效#内容哈希方案]]
+- [[验收样例-园丁/缓存失效-重复]]
+`
+
+const COLLECT_NOTE_PATH = '收件箱/collect/个人知识库.md'
+const COLLECT_NOTE_CONTENT = `---
+title: 如何构建一个真正可靠的个人知识库
+source: https://www.bilibili.com/video/BV1Axxxxxxx?p=1
+tags: [知识管理, 工作流]
+---
+
+# 如何构建一个真正可靠的个人知识库
+
+## 摘要
+
+作者从长期使用经验出发，讨论知识库如何从「堆积资料」转向支持检索、复用和行动的个人系统。
+
+## 内容要点
+
+- 先明确知识库服务的具体工作流，再决定目录和标签结构。
+- 捕获成本越低越好，但需要定期回顾来防止信息沉没。
+- 让原始来源、个人判断和后续行动保持可追溯的联系。
+`
+
+const SEED_NOTES = [
+  {
+    path: GPT_NOTE_PATH,
+    title: 'GPT-6.2官方提示词里值得塞进AGENTS.md的4条规则',
+    folder: '笔记',
+    content: GPT_NOTE_INITIAL,
+    rev: revOf(GPT_NOTE_INITIAL)
+  },
+  {
+    path: THREE_BODY_PATH,
+    title: '三体',
+    folder: '笔记',
+    content: THREE_BODY_INITIAL,
+    rev: revOf(THREE_BODY_INITIAL)
+  },
+  {
+    path: CACHE_NOTE_PATH,
+    title: '缓存失效',
+    folder: '验收样例-园丁',
+    content: CACHE_NOTE_CONTENT,
+    rev: revOf(CACHE_NOTE_CONTENT)
+  },
+  {
+    path: CACHE_DUP_PATH,
+    title: '缓存失效-重复',
+    folder: '验收样例-园丁',
+    content: CACHE_DUP_CONTENT,
+    rev: revOf(CACHE_DUP_CONTENT)
+  },
+  {
+    path: COLLECT_NOTE_PATH,
+    title: '个人知识库',
+    folder: '收件箱/collect',
+    content: COLLECT_NOTE_CONTENT,
+    rev: revOf(COLLECT_NOTE_CONTENT)
+  }
+]
+
+const SEED_ANNOTATIONS = [
+  {
+    id: 'a-20261202-1',
+    notePath: GPT_NOTE_PATH,
+    scope: 'selection',
+    tag: 'rewrite',
+    status: 'open',
+    section: '1. 想让模型说人话',
+    excerpt:
+      'Use the following prompt if you want to use the model as a collaborator and thought partner for day to day work. Keep technical details and use domain-specific language when they make the explanation more precise.',
+    comment: '在英文提示词底部补充一段中文翻译',
+    at: 1
+  },
+  {
+    id: 'a-20261202-2',
+    notePath: GPT_NOTE_PATH,
+    scope: 'selection',
+    tag: 'delete',
+    status: 'open',
+    section: '2. 专治「AI 味」和内部黑话泄露',
+    excerpt:
+      '长推理模型或多 Agent 工作流常见尴尬：最终回复里顺手带出思考过程的缩写、工具调用的字段名、跟子 Agent 沟通的内部简写。',
+    comment: '删掉这段重复铺垫，保留核心原则更利落',
+    at: 1
+  },
+  {
+    id: 'a-20261202-3',
+    notePath: GPT_NOTE_PATH,
+    scope: 'selection',
+    tag: 'expand',
+    status: 'open',
+    section: '怎么用',
+    excerpt: 'Coding Agent / 本地 CLI：把四段英文提示词合并成一块，放进项目根目录的 `AGENTS.md`。',
+    comment: '写得详细一点：讲清项目级与全局 AGENTS.md 的分工与叠加',
+    at: 1
+  },
+  {
+    id: 'a-20261202-4',
+    notePath: GPT_NOTE_PATH,
+    scope: 'page',
+    tag: 'idea',
+    status: 'resolved',
+    section: '整页批注',
+    excerpt: '第 1、2 条本质是同一件事的两面：输出层要「像同事写的」。',
+    comment: '减少说教语气，改成第一人称经验说法',
+    at: 0
+  }
+]
+
+const SEED_GARDENER = {
+  folder: '整理/',
+  selectedJobId: 'job-plan-05d3',
+  clusters: [
+    {
+      id: 'cl-cache',
+      title: '01 缓存失效与内容哈希重算取舍',
+      description: '将两份缓存策略草稿合成为一篇带来源引用的成熟笔记，并检测完全重复件。',
+      candidates: [
+        { path: CACHE_NOTE_PATH, checked: true },
+        { path: CACHE_DUP_PATH, checked: true }
+      ],
+      status: 'pending'
+    },
+    {
+      id: 'cl-methodology',
+      title: '02 AI 应用工程方法论与八阶段执行手册',
+      description: '归档两份总纲、三卷归纳版与八阶段决策手册，合并重复表述。',
+      candidates: [
+        { path: '笔记/Agent应用/ai-application-methodology.md', checked: true },
+        { path: '笔记/Agent应用/ai-application-architecture.md', checked: true },
+        { path: '笔记/Agent应用/01-llm-foundation-engineering.md', checked: true }
+      ],
+      status: 'pending'
+    }
+  ],
+  jobs: [
+    {
+      id: 'job-plan-05d3',
+      kind: 'plan',
+      title: '全库规划',
+      status: 'succeeded',
+      tokens: '512k 入 / 50.3k 出',
+      at: '今天 00:26'
+    }
+  ]
+}
+
+const THREAD_SUMMARY = '先把笔记真源放左栏、八个 Ark 面板放右栏且支持拖拽拉伸；写入免弹窗直落单快照。'
 
 const SEED_COLLECT = [
   {
@@ -404,7 +710,7 @@ const SEED_COLLECT = [
       '捕获成本越低越好，但需要定期回顾来防止信息沉没。',
       '让原始来源、个人判断和后续行动保持可追溯的联系。'
     ],
-    notePath: '笔记/collect/个人知识库.md'
+    notePath: COLLECT_NOTE_PATH
   },
   {
     id: 'c2',
@@ -775,34 +1081,31 @@ const SEED_CHAT = [
   {
     id: 'msg-0',
     role: 'user',
-    text: '把《三体》这篇笔记整理一下，补上相关链接和标签。',
+    text: '我已经在这篇笔记上划词打了 3 条批注（加中文翻译 / 删掉铺垫 / 写详细点），点右边「批注」里的「一键交给 Agent 改稿」试试？',
     at: 0
   },
   {
     id: 'msg-1',
     role: 'agent',
-    text: '整理好了：frontmatter 补了标签，正文末尾补了一条双链。原文措辞没动，要撤销说一声。',
+    text: '已看到当前笔记上的 3 条未解决批注。点击右侧「批注」Tab 的「一键交给 Agent 改稿」，或直接在左栏划选段落体验共笔改稿与词级 Diff 撤销。',
     at: 1,
     trace: [
-      { tool: 'ark_load_skill', arg: 'organize', result: '已加载整理技能', ms: 12 },
-      { tool: 'read', arg: '笔记/三体.md', result: '读到 4 段正文与 1 组 frontmatter', ms: 8 },
-      {
-        tool: 'search',
-        arg: '三体',
-        result: '3 条：笔记/方舟计划.md、收件箱.md、笔记/三体.md',
-        ms: 31
-      },
-      { tool: 'patch', arg: '笔记/三体.md', result: '在「相关阅读」追加 [[方舟计划]]', ms: 11 }
+      { tool: 'annotations_list', arg: GPT_NOTE_PATH, result: '3 条未解决（改文案 / 删减 / 扩写）', ms: 6 },
+      { tool: 'outline', arg: GPT_NOTE_PATH, result: '读到 3 个章节大纲', ms: 8 }
     ]
   }
 ]
 
 export function createInitialState() {
+  const notes = cloneNotes(SEED_NOTES)
   return {
     scenario: null,
     workspaceTab: 'note',
     sidebarTab: 'chat',
-    note: { path: NOTE_PATH, content: NOTE_INITIAL, rev: revOf(NOTE_INITIAL) },
+    notes,
+    note: cloneNote(notes[0]),
+    annotations: cloneAnnotations(SEED_ANNOTATIONS),
+    gardener: cloneGardener(SEED_GARDENER),
     collectItems: SEED_COLLECT.map((item) => ({ ...item, tags: [...item.tags] })),
     tasks: cloneTasks(SEED_TASKS),
     taskReviews: [],
@@ -817,6 +1120,7 @@ export function createInitialState() {
     snapshots: [],
     pendingAction: null,
     chat: SEED_CHAT.map((message) => ({ ...message })),
+    chatAttachments: [],
     mail: { sentCount: 0, refusal: null },
     clock: 2
   }
@@ -886,8 +1190,12 @@ function withSnapshot(state, input, patch) {
     diff: input.diff,
     reverted: false,
     at: clock,
+    previousNotePath: input.previousNotePath,
     previousNoteContent: input.previousNoteContent,
     previousNoteRev: input.previousNoteRev,
+    previousNotes: input.previousNotes,
+    previousAnnotations: input.previousAnnotations,
+    previousGardener: input.previousGardener,
     previousTasks: input.previousTasks,
     previousTaskReviews: input.previousTaskReviews,
     reviewPath: input.reviewPath,
@@ -896,12 +1204,12 @@ function withSnapshot(state, input, patch) {
   return { ...state, ...patch, clock, snapshots: [...state.snapshots, snapshot] }
 }
 
-function say(state, role, text, trace) {
+function say(state, role, text, trace, extra = {}) {
   const clock = state.clock + 1
   return {
     ...state,
     clock,
-    chat: [...state.chat, { id: `msg-${clock}`, role, text, at: clock, trace }]
+    chat: [...state.chat, { id: `msg-${clock}`, role, text, at: clock, trace, ...extra }]
   }
 }
 
@@ -929,6 +1237,58 @@ function collectPoints(item) {
       ]
 }
 
+function applyOrganizeToNote(note) {
+  if (note.path === THREE_BODY_PATH) {
+    return note.content === THREE_BODY_ORGANISED ? null : THREE_BODY_ORGANISED
+  }
+  if (note.content.includes('工作流') && note.content.includes('[[方舟计划]]')) return null
+  let next = note.content
+  if (/^tags:\s*\[([^\]]*)\]/m.test(next)) {
+    next = next.replace(/^tags:\s*\[([^\]]*)\]/m, (full, inner) => {
+      if (inner.includes('工作流')) return full
+      return `tags: [${inner.trim() ? `${inner.trim()}, 工作流` : '工作流'}]`
+    })
+  }
+  if (!next.includes('[[方舟计划]]')) {
+    next = `${next.trimEnd()}\n\n## 相关双链\n\n- [[方舟计划]]\n`
+  }
+  return next === note.content ? null : next
+}
+
+function applyAnnotationsToContent(content, openAnns) {
+  let next = content
+  for (const ann of openAnns) {
+    if (ann.tag === 'rewrite' && ann.excerpt.includes('Use the following prompt')) {
+      const zhBlock =
+        '> 中文翻译：如果你想把模型当作日常工作的协作者与思考伙伴，请使用这段提示词；当技术细节与领域术语能让解释更精准时，请完整保留。'
+      if (!next.includes(zhBlock)) {
+        next = next.replace(ann.excerpt, `${ann.excerpt}\n\n${zhBlock}`)
+      }
+    } else if (ann.tag === 'delete') {
+      const target =
+        '长推理模型或多 Agent 工作流常见尴尬：最终回复里顺手带出思考过程的缩写、工具调用的字段名、跟子 Agent 沟通的内部简写。'
+      if (next.includes(target)) {
+        next = next.replace(target, '')
+      } else if (ann.excerpt && next.includes(ann.excerpt)) {
+        next = next.replace(ann.excerpt, '')
+      }
+    } else if (ann.tag === 'expand' && ann.excerpt.includes('Coding Agent')) {
+      const expanded =
+        '**Coding Agent / 本地 CLI**：将四段英文提示词合并放入项目根目录 `AGENTS.md`（仅对当前仓库生效），通用偏好再放入用户全局 `AGENTS.md`；两者叠加时避免重复拷贝。'
+      if (!next.includes('全局 `AGENTS.md`')) {
+        next = next.replace(
+          '- **Coding Agent / 本地 CLI**：把四段英文提示词合并成一块，放进项目根目录的 `AGENTS.md`。',
+          `- ${expanded}`
+        )
+      }
+    } else if (ann.comment && !next.includes(ann.comment)) {
+      next = `${next.trimEnd()}\n\n> 已按批注「${ann.comment}」修订。\n`
+    }
+  }
+  next = next.replace(/\n{3,}/g, '\n\n')
+  return next
+}
+
 /** Undo one snapshot by commit. Only the newest un-reverted snapshot can go. */
 export function undoSnapshot(state, commit) {
   const newest = [...state.snapshots].reverse().find((snapshot) => !snapshot.reverted)
@@ -938,14 +1298,46 @@ export function undoSnapshot(state, commit) {
     snapshot.commit === commit ? { ...snapshot, reverted: true } : snapshot
   )
 
+  if (newest.kind === 'revise') {
+    const notes = newest.previousNotes ? cloneNotes(newest.previousNotes) : cloneNotes(state.notes)
+    const annotations = newest.previousAnnotations
+      ? cloneAnnotations(newest.previousAnnotations)
+      : cloneAnnotations(state.annotations)
+    const note = syncActiveNote(state, notes, newest.previousNotePath || state.note.path)
+    return say(
+      { ...state, snapshots, notes, note, annotations },
+      'agent',
+      `已撤销 ${commit}：笔记正文与对应批注状态已同步恢复到改稿前。`
+    )
+  }
+
+  if (newest.kind === 'gardener') {
+    const notes = newest.previousNotes ? cloneNotes(newest.previousNotes) : cloneNotes(state.notes)
+    const gardener = newest.previousGardener
+      ? cloneGardener(newest.previousGardener)
+      : cloneGardener(state.gardener)
+    const note = syncActiveNote(state, notes, newest.previousNotePath || state.note.path)
+    return say(
+      { ...state, snapshots, notes, note, gardener },
+      'agent',
+      `已撤销 ${commit}：知识园丁本次落盘（含文件删除与双链改写）已整体还原。`
+    )
+  }
+
   if (newest.kind === 'note' && newest.previousNoteContent !== undefined) {
-    const note = {
-      ...state.note,
+    const targetPath = newest.previousNotePath || state.note.path
+    const restoredNote = {
+      ...(state.notes.find((n) => n.path === targetPath) || state.note),
+      path: targetPath,
       content: newest.previousNoteContent,
       rev: newest.previousNoteRev || revOf(newest.previousNoteContent)
     }
+    const notes = state.notes.some((n) => n.path === targetPath)
+      ? state.notes.map((n) => (n.path === targetPath ? restoredNote : cloneNote(n)))
+      : [restoredNote, ...cloneNotes(state.notes)]
+    const note = targetPath === state.note.path ? restoredNote : state.note
     return say(
-      { ...state, snapshots, note },
+      { ...state, snapshots, notes, note },
       'agent',
       `已撤销 ${commit}，笔记精确恢复到写入前的字节。`
     )
@@ -991,26 +1383,131 @@ export function dispatch(state, action) {
     case 'set-sidebar-tab':
       return state.sidebarTab === action.tab ? state : { ...state, sidebarTab: action.tab }
 
+    case 'open-note': {
+      const target = state.notes.find((n) => n.path === action.path)
+      if (!target) return state
+      return {
+        ...state,
+        workspaceTab: 'note',
+        note: cloneNote(target)
+      }
+    }
+
     case 'organize-note': {
-      if (state.note.content === NOTE_ORGANISED) return state
+      const current = state.notes.find((n) => n.path === state.note.path) || state.note
+      const nextContent = applyOrganizeToNote(current)
+      if (!nextContent) return state
+      const updated = { ...cloneNote(current), content: nextContent, rev: revOf(nextContent) }
+      const notes = state.notes.map((n) => (n.path === updated.path ? updated : cloneNote(n)))
       return say(
         withSnapshot(
           state,
           {
             kind: 'note',
             source: 'ark(ark-agent)',
-            message: `ark(ark-agent): organize ${state.note.path}`,
-            diff: diffLines(state.note.content, NOTE_ORGANISED),
-            previousNoteContent: state.note.content,
-            previousNoteRev: state.note.rev
+            message: `ark(ark-agent): patch ${updated.path}`,
+            diff: diffLines(current.content, nextContent),
+            previousNotePath: current.path,
+            previousNoteContent: current.content,
+            previousNoteRev: current.rev
           },
-          {
-            workspaceTab: 'note',
-            note: { ...state.note, content: NOTE_ORGANISED, rev: revOf(NOTE_ORGANISED) }
-          }
+          { notes, note: updated }
         ),
         'agent',
-        '整理完成：frontmatter 补了工作流标签，末尾加了一条双链。没有弹确认框 —— 这件事 Git 撤得回来。'
+        `已直接更新 ${updated.path}（免确认直写，已生成一条 Git 快照）。`
+      )
+    }
+
+    case 'add-annotation': {
+      const notePath = action.notePath || state.note.path
+      const excerpt = (action.excerpt || '').trim()
+      const comment = (action.comment || '').trim()
+      if (!comment) return state
+      const clock = state.clock + 1
+      const created = {
+        id: `a-20261202-${clock}`,
+        notePath,
+        scope: action.scope === 'page' ? 'page' : 'selection',
+        tag: ARK_ANNOTATION_TAGS.includes(action.tag) ? action.tag : 'rewrite',
+        status: 'open',
+        section: action.section || (action.scope === 'page' ? '整页批注' : '当前选区'),
+        excerpt: excerpt || comment,
+        comment,
+        at: clock
+      }
+      return {
+        ...state,
+        clock,
+        sidebarTab: 'annotations',
+        annotations: [created, ...cloneAnnotations(state.annotations)]
+      }
+    }
+
+    case 'toggle-annotation-status': {
+      const target = state.annotations.find((a) => a.id === action.id)
+      if (!target) return state
+      const annotations = state.annotations.map((a) =>
+        a.id === action.id
+          ? { ...a, status: a.status === 'open' ? 'resolved' : 'open' }
+          : cloneAnnotation(a)
+      )
+      return { ...state, annotations }
+    }
+
+    case 'delete-annotation': {
+      if (!state.annotations.some((a) => a.id === action.id)) return state
+      return {
+        ...state,
+        annotations: state.annotations.filter((a) => a.id !== action.id).map(cloneAnnotation)
+      }
+    }
+
+    case 'revise-annotations': {
+      const notePath = action.notePath || state.note.path
+      const current = state.notes.find((n) => n.path === notePath)
+      if (!current) return state
+      const openAnns = state.annotations.filter(
+        (a) => a.notePath === notePath && a.status === 'open'
+      )
+      if (!openAnns.length) return state
+      const nextContent = applyAnnotationsToContent(current.content, openAnns)
+      const diff = diffLines(current.content, nextContent)
+      const updatedNote = { ...cloneNote(current), content: nextContent, rev: revOf(nextContent) }
+      const notes = state.notes.map((n) => (n.path === notePath ? updatedNote : cloneNote(n)))
+      const openIds = new Set(openAnns.map((a) => a.id))
+      const annotations = state.annotations.map((a) =>
+        openIds.has(a.id) ? { ...a, status: 'resolved' } : cloneAnnotation(a)
+      )
+      const snapshotState = withSnapshot(
+        state,
+        {
+          kind: 'revise',
+          source: 'ark(ark-agent)',
+          message: `ark(ark-agent): 按批注改稿 ${notePath}`,
+          diff,
+          previousNotePath: notePath,
+          previousNotes: cloneNotes(state.notes),
+          previousAnnotations: cloneAnnotations(state.annotations)
+        },
+        {
+          notes,
+          note: notePath === state.note.path ? updatedNote : state.note,
+          annotations,
+          sidebarTab: 'chat'
+        }
+      )
+      const latestCommit = snapshotState.snapshots[snapshotState.snapshots.length - 1].commit
+      return say(
+        snapshotState,
+        'agent',
+        `改好了：${openAnns.length} 条批注已全部标为已解决，正文修改与批注状态落入同一快照（${latestCommit}）。可点下方「查看双栏 Diff」核对改动，或点「撤销本轮」整体还原。`,
+        [
+          { tool: 'annotations_list', arg: notePath, result: `读取 ${openAnns.length} 条未解决批注`, ms: 9 },
+          { tool: 'outline', arg: notePath, result: '定位对应章节与上下文', ms: 11 },
+          { tool: 'patch', arg: notePath, result: `按批注完成 ${openAnns.length} 处修订`, ms: 24 },
+          { tool: 'annotations_resolve', arg: `${openAnns.length} 条`, result: '同一快照内同步标为已解决', ms: 7 }
+        ],
+        { reviseCommit: latestCommit, reviseDiff: diff }
       )
     }
 
@@ -1023,16 +1520,15 @@ export function dispatch(state, action) {
       return undoSnapshot(state, action.commit)
 
     case 'collect-submit': {
-      const url = action.url.trim()
+      const url = (action.url || '').trim()
       if (!url) return state
-      const isVideo = /bilibili\.com/i.test(url)
+      const clock = state.clock + 1
       const id = `c${state.collectItems.length + 1}`
+      const isBili = /bilibili\.com|b23\.tv/i.test(url)
       const item = {
         id,
-        kind: isVideo ? 'video' : 'web',
-        title: isVideo
-          ? '新采集的 B 站视频（等待抽取）'
-          : `新采集的网页（${url.replace(/^https?:\/\//, '').slice(0, 28)}）`,
+        kind: isBili ? 'video' : 'web',
+        title: isBili ? 'B 站采集任务 · 等待提取分 P 与字幕' : url.replace(/^https?:\/\//, ''),
         url,
         origin: url.replace(/^https?:\/\//, '').split('/')[0] || url,
         sourceHost: action.host,
@@ -1043,7 +1539,12 @@ export function dispatch(state, action) {
         progress: '链接已进 queue，采集扩展正在取素材。'
       }
       return say(
-        { ...state, workspaceTab: 'collect', collectItems: [...state.collectItems, item] },
+        {
+          ...state,
+          clock,
+          sidebarTab: 'collect',
+          collectItems: [...state.collectItems, item]
+        },
         'user',
         action.host === 'astrbot-qq'
           ? `手机 QQ（AstrBot）投递了一个链接：${url}`
@@ -1054,6 +1555,7 @@ export function dispatch(state, action) {
     case 'collect-finish': {
       const target = state.collectItems.find((item) => item.id === action.id)
       if (!target || target.status === 'done') return state
+      const notePath = `笔记/collect/${target.id}-${target.kind === 'video' ? '视频摘要' : '文章摘要'}.md`
       const finished = {
         ...target,
         status: 'done',
@@ -1061,9 +1563,18 @@ export function dispatch(state, action) {
         points: collectPoints(target),
         progress: undefined,
         error: undefined,
-        notePath: `笔记/collect/${target.id}-${target.kind === 'video' ? '视频摘要' : '文章摘要'}.md`
+        notePath
       }
       const items = state.collectItems.map((item) => (item.id === action.id ? finished : item))
+      const noteBody = `---\ntitle: ${finished.title}\nsource: ${finished.url}\ntags: [${finished.tags.join(', ')}]\n---\n\n# ${finished.title}\n\n## 摘要\n\n${finished.summary}\n\n## 要点\n\n${finished.points.map((p) => `- ${p}`).join('\n')}\n`
+      const notes = state.notes.some((n) => n.path === notePath)
+        ? state.notes.map((n) =>
+            n.path === notePath ? { ...n, content: noteBody, rev: revOf(noteBody) } : cloneNote(n)
+          )
+        : [
+            ...cloneNotes(state.notes),
+            { path: notePath, title: finished.title, folder: '笔记/collect', content: noteBody, rev: revOf(noteBody) }
+          ]
       return say(
         withSnapshot(
           state,
@@ -1075,9 +1586,10 @@ export function dispatch(state, action) {
             previousCollectItems: state.collectItems.map((item) => ({
               ...item,
               tags: [...item.tags]
-            }))
+            })),
+            previousNotes: cloneNotes(state.notes)
           },
-          { collectItems: items }
+          { collectItems: items, notes }
         ),
         'agent',
         `入库完成：${finished.notePath}。摘要、要点、来源锚点都在，随时可检索。`,
@@ -1114,6 +1626,185 @@ export function dispatch(state, action) {
       )
     }
 
+    case 'gardener-plan': {
+      const topic = (action.topic || '').trim()
+      const clock = state.clock + 1
+      const id = `job-plan-${fnv1a(`plan:${clock}:${topic}`).slice(0, 4)}`
+      const job = {
+        id,
+        kind: 'plan',
+        title: topic ? `主题规划：${topic}` : '全库规划（刷新）',
+        status: 'succeeded',
+        tokens: topic ? '114k 入 / 5.0k 出' : '512k 入 / 50.3k 出',
+        at: messageTime(clock)
+      }
+      const gardener = {
+        ...cloneGardener(state.gardener),
+        selectedJobId: id,
+        jobs: [job, ...cloneGardener(state.gardener).jobs]
+      }
+      return say(
+        { ...state, clock, sidebarTab: 'gardener', gardener },
+        'agent',
+        `知识园丁规划完成（只读元数据，未改任何笔记）：已生成主题簇，等你逐簇勾选确认。`
+      )
+    }
+
+    case 'gardener-toggle-candidate': {
+      const gardener = cloneGardener(state.gardener)
+      const cluster = gardener.clusters.find((c) => c.id === action.clusterId)
+      if (!cluster) return state
+      const cand = cluster.candidates.find((item) => item.path === action.path)
+      if (!cand) return state
+      cand.checked = !cand.checked
+      return { ...state, gardener }
+    }
+
+    case 'gardener-discard-cluster': {
+      const gardener = cloneGardener(state.gardener)
+      const cluster = gardener.clusters.find((c) => c.id === action.clusterId)
+      if (!cluster) return state
+      cluster.status = 'discarded'
+      return { ...state, gardener }
+    }
+
+    case 'gardener-synthesize': {
+      const gardener = cloneGardener(state.gardener)
+      const cluster = action.clusterId
+        ? gardener.clusters.find((c) => c.id === action.clusterId)
+        : gardener.clusters.find((c) => c.status === 'pending')
+      const materialLabel = (action.material || '').trim()
+      const isCacheJob = !cluster || cluster.id === 'cl-cache'
+      const targetPath = isCacheJob
+        ? MATURE_CACHE_PATH
+        : `整理/${cluster.title.replace(/^\d+\s*/, '')}.md`
+      const targetContent = isCacheJob
+        ? MATURE_CACHE_CONTENT
+        : `---\ntitle: ${cluster.title.replace(/^\d+\s*/, '')}\ntags: [成熟笔记, 知识园丁]\nupdated: 2026-12-02\n---\n\n# ${cluster.title.replace(/^\d+\s*/, '')}\n\n${cluster.description}\n\n## 来源清单\n\n${cluster.candidates
+            .filter((c) => c.checked)
+            .map((c) => `- [[${c.path.replace(/\.md$/, '')}]]`)
+            .join('\n')}\n`
+
+      const existing = state.notes.find((n) => n.path === targetPath)
+      const nextNotes = existing
+        ? state.notes.map((n) =>
+            n.path === targetPath ? { ...n, content: targetContent, rev: revOf(targetContent) } : cloneNote(n)
+          )
+        : [
+            ...cloneNotes(state.notes),
+            {
+              path: targetPath,
+              title: targetPath.split('/').pop().replace(/\.md$/, ''),
+              folder: '整理',
+              content: targetContent,
+              rev: revOf(targetContent)
+            }
+          ]
+      if (cluster) cluster.status = 'confirmed'
+      const jobId = `job-syn-${fnv1a(`syn:${state.clock + 1}:${targetPath}`).slice(0, 4)}`
+      const hasDupNote = state.notes.some((n) => n.path === CACHE_DUP_PATH)
+      const job = {
+        id: jobId,
+        kind: 'synthesize',
+        title: materialLabel ? `目录 ${materialLabel}` : targetPath,
+        status: 'succeeded',
+        tokens: '30.5k 入 / 1.1k 出',
+        at: messageTime(state.clock + 1),
+        createdNotes: [targetPath],
+        deletions:
+          isCacheJob && hasDupNote
+            ? [
+                {
+                  id: 'del-1',
+                  path: CACHE_DUP_PATH,
+                  absorbedBy: targetPath,
+                  reason: `与 ${CACHE_NOTE_PATH} 逐字相同的重复件，无独有信息。`,
+                  checked: false,
+                  deleted: false
+                }
+              ]
+            : []
+      }
+      gardener.jobs = [job, ...gardener.jobs]
+      gardener.selectedJobId = jobId
+
+      const diff = diffLines(existing ? existing.content : '', targetContent)
+      return say(
+        withSnapshot(
+          state,
+          {
+            kind: 'gardener',
+            source: 'plugin:gardener',
+            message: `ark(plugin:gardener): synthesize ${targetPath}`,
+            diff,
+            previousNotePath: state.note.path,
+            previousNotes: cloneNotes(state.notes),
+            previousGardener: cloneGardener(state.gardener)
+          },
+          { notes: nextNotes, gardener, sidebarTab: 'gardener' }
+        ),
+        'agent',
+        `知识园丁已产出成熟笔记 ${targetPath}（带来源清单）。潜在重复件仅作删除建议，须人工勾选后才会执行删除。`
+      )
+    }
+
+    case 'gardener-toggle-deletion': {
+      const gardener = cloneGardener(state.gardener)
+      const job = gardener.jobs.find((j) => j.id === action.jobId)
+      if (!job || !job.deletions) return state
+      const item = job.deletions.find((d) => d.id === action.id && !d.deleted)
+      if (!item) return state
+      item.checked = !item.checked
+      return { ...state, gardener }
+    }
+
+    case 'gardener-execute-delete': {
+      const gardener = cloneGardener(state.gardener)
+      const job = gardener.jobs.find((j) => j.id === action.jobId)
+      if (!job || !job.deletions) return state
+      const targets = job.deletions.filter((d) => d.checked && !d.deleted)
+      if (!targets.length) return state
+      const targetPaths = new Set(targets.map((d) => d.path))
+      let nextNotes = state.notes.filter((n) => !targetPaths.has(n.path)).map(cloneNote)
+
+      const matureBefore = nextNotes.find((n) => n.path === MATURE_CACHE_PATH)
+      const beforeText = matureBefore ? matureBefore.content : ''
+      if (matureBefore) {
+        matureBefore.content = matureBefore.content.replace(/\n- \[\[验收样例-园丁\/缓存失效-重复\]\]/g, '')
+        matureBefore.rev = revOf(matureBefore.content)
+      }
+      const removedSample = state.notes.find((n) => targetPaths.has(n.path))
+      const diff = diffLines(
+        `${beforeText}\n${removedSample ? removedSample.content : ''}`,
+        matureBefore ? matureBefore.content : ''
+      )
+      for (const item of targets) {
+        item.deleted = true
+        item.checked = false
+      }
+      const nextActiveNote = targetPaths.has(state.note.path)
+        ? syncActiveNote(state, nextNotes, MATURE_CACHE_PATH)
+        : syncActiveNote(state, nextNotes, state.note.path)
+
+      return say(
+        withSnapshot(
+          state,
+          {
+            kind: 'gardener',
+            source: 'plugin:gardener',
+            message: `ark(plugin:gardener): POST /delete (${targets.map((t) => t.path).join(', ')})`,
+            diff,
+            previousNotePath: state.note.path,
+            previousNotes: cloneNotes(state.notes),
+            previousGardener: cloneGardener(state.gardener)
+          },
+          { notes: nextNotes, note: nextActiveNote, gardener }
+        ),
+        'agent',
+        `已按勾选删除 ${targets.map((t) => t.path).join('、')} 并自动修好反向链接（单快照落盘，可在「历史」一键还原）。`
+      )
+    }
+
     case 'create-task': {
       const title = (action.title || '').trim()
       if (!title) return state
@@ -1144,7 +1835,7 @@ export function dispatch(state, action) {
             diff: diffLines(taskLines(state.tasks), taskLines(tasks)),
             previousTasks: cloneTasks(state.tasks)
           },
-          { workspaceTab: 'tasks', tasks }
+          { sidebarTab: 'tasks', tasks }
         ),
         'agent',
         `已新建任务「${created.title}」（${created.id} · ${created.tags.map((g) => `#${g}`).join(' ')}），直接落盘并生成快照。`
@@ -1251,11 +1942,42 @@ export function dispatch(state, action) {
             previousTaskReviews: state.taskReviews.map(cloneReview),
             reviewPath: path
           },
-          { workspaceTab: 'tasks', taskReviews: nextReviews }
+          { sidebarTab: 'tasks', taskReviews: nextReviews }
         ),
         'agent',
         `已生成${meta.label}：${path}（遵循当前回顾筛选，收录 ${matchedDone.length} 条可 [[链接]] 完成项，支持一键撤销）。`
       )
+    }
+
+    case 'attach-chat-context': {
+      const label = (action.label || '').trim()
+      if (!label) return state
+      const next = state.chatAttachments.some((item) => item.label === label)
+        ? state.chatAttachments
+        : [...state.chatAttachments, { kind: action.kind || 'note', label }]
+      return {
+        ...state,
+        sidebarTab: 'chat',
+        chatAttachments: next
+      }
+    }
+
+    case 'send-chat-message': {
+      const text = (action.text || '').trim()
+      if (!text) return state
+      if (/\/revise|改稿/i.test(text)) {
+        const userState = say({ ...state, sidebarTab: 'chat', chatAttachments: [] }, 'user', text)
+        return dispatch(userState, { type: 'revise-annotations', notePath: state.note.path })
+      }
+      const userState = say({ ...state, sidebarTab: 'chat', chatAttachments: [] }, 'user', text)
+      const openAnns = userState.annotations.filter(
+        (a) => a.notePath === userState.note.path && a.status === 'open'
+      ).length
+      const reply = `已收到「${text}」（当前聚焦笔记：${userState.note.path}，未解决批注 ${openAnns} 条）。需要改稿可直接去「批注」Tab 点「一键交给 Agent 改稿」，或用右侧插件做采集、园丁整理与任务调度。`
+      return say(userState, 'agent', reply, [
+        { tool: 'read', arg: userState.note.path, result: '读取当前笔记与已确认记忆', ms: 9 },
+        { tool: 'recall', arg: text.slice(0, 16), result: '命中 2 条笔记片段', ms: 18 }
+      ])
     }
 
     case 'run-channel-action': {
@@ -1531,6 +2253,19 @@ export function dispatch(state, action) {
  */
 export function scenarioActions(scenario) {
   switch (scenario) {
+    case 'annotate-and-revise':
+      return [
+        { type: 'open-note', path: GPT_NOTE_PATH },
+        { type: 'revise-annotations', notePath: GPT_NOTE_PATH }
+      ]
+
+    case 'gardener-plan-and-prune':
+      return [
+        { type: 'set-sidebar-tab', tab: 'gardener' },
+        { type: 'gardener-synthesize', clusterId: 'cl-cache' },
+        { type: 'open-note', path: MATURE_CACHE_PATH }
+      ]
+
     case 'cross-channel-collect-mail':
       return [
         {
@@ -1557,7 +2292,7 @@ export function scenarioActions(scenario) {
           type: 'save-thread',
           host: 'obsidian',
           baseRev: CURRENT_REV,
-          summary: '桌面端接上：先把 note 与 collect 两栏做实，再谈渠道。'
+          summary: '桌面端接上：笔记在左栏，八个 Ark 面板在右栏并可拉伸。'
         },
         {
           type: 'save-thread',

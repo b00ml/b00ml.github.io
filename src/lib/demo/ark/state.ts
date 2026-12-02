@@ -15,14 +15,87 @@ import * as machine from './machine.js'
 
 export type ArkHostId = 'obsidian' | 'claude-code' | 'dsh' | 'astrbot-qq' | 'agentmail'
 
-export type ArkWorkspaceTab = 'note' | 'collect' | 'tasks' | 'channels'
-export type ArkSidebarTab = 'chat' | 'history' | 'memory' | 'settings'
+export type ArkWorkspaceTab = 'note' | 'channels'
+export type ArkSidebarTab =
+  | 'chat'
+  | 'history'
+  | 'memory'
+  | 'annotations'
+  | 'collect'
+  | 'gardener'
+  | 'tasks'
+  | 'settings'
+
 export type ArkScenarioId =
+  | 'annotate-and-revise'
+  | 'gardener-plan-and-prune'
   | 'cross-channel-collect-mail'
   | 'vault-write-and-undo'
   | 'memory-and-concurrency'
 
+export type ArkAnnotationTag = 'rewrite' | 'verify' | 'expand' | 'delete' | 'idea'
+
 export type ArkReviewPeriod = 'week' | 'month' | 'year'
+
+export type ArkNoteFile = {
+  path: string
+  title: string
+  folder: string
+  content: string
+  rev: string
+}
+
+export type ArkAnnotation = {
+  id: string
+  notePath: string
+  scope: 'selection' | 'page'
+  tag: ArkAnnotationTag
+  status: 'open' | 'resolved'
+  section: string
+  excerpt: string
+  comment: string
+  at: number
+}
+
+export type ArkGardenerCandidate = {
+  path: string
+  checked: boolean
+}
+
+export type ArkGardenerCluster = {
+  id: string
+  title: string
+  description: string
+  candidates: ArkGardenerCandidate[]
+  status: 'pending' | 'confirmed' | 'discarded'
+}
+
+export type ArkGardenerDeletion = {
+  id: string
+  path: string
+  absorbedBy: string
+  reason: string
+  checked: boolean
+  deleted: boolean
+}
+
+export type ArkGardenerJob = {
+  id: string
+  kind: 'plan' | 'synthesize'
+  title: string
+  status: 'succeeded'
+  tokens: string
+  at: string
+  createdNotes?: string[]
+  deletions?: ArkGardenerDeletion[]
+}
+
+export type ArkGardenerState = {
+  folder: string
+  selectedJobId: string
+  clusters: ArkGardenerCluster[]
+  jobs: ArkGardenerJob[]
+}
 
 export type ArkPendingAction = {
   id: string
@@ -124,14 +197,18 @@ export type ArkPendingConflict = {
 
 export type ArkSnapshot = {
   commit: string
-  kind: 'note' | 'tasks' | 'collect'
+  kind: 'note' | 'revise' | 'gardener' | 'tasks' | 'collect'
   source: string
   message: string
   diff: string
   reverted: boolean
   at: number
+  previousNotePath?: string
   previousNoteContent?: string
   previousNoteRev?: string
+  previousNotes?: ArkNoteFile[]
+  previousAnnotations?: ArkAnnotation[]
+  previousGardener?: ArkGardenerState
   previousTasks?: ArkTask[]
   previousTaskReviews?: ArkTaskReview[]
   reviewPath?: string
@@ -146,6 +223,13 @@ export type ArkChatMessage = {
   text: string
   at: number
   trace?: ArkTraceStep[]
+  reviseCommit?: string
+  reviseDiff?: string
+}
+
+export type ArkChatAttachment = {
+  kind: string
+  label: string
 }
 
 export type ArkThread = {
@@ -160,7 +244,10 @@ export type ArkDemoState = {
   scenario: ArkScenarioId | null
   workspaceTab: ArkWorkspaceTab
   sidebarTab: ArkSidebarTab
-  note: { path: string; content: string; rev: string }
+  notes: ArkNoteFile[]
+  note: ArkNoteFile
+  annotations: ArkAnnotation[]
+  gardener: ArkGardenerState
   collectItems: ArkCollectItem[]
   tasks: ArkTask[]
   taskReviews: ArkTaskReview[]
@@ -169,6 +256,7 @@ export type ArkDemoState = {
   snapshots: ArkSnapshot[]
   pendingAction: ArkPendingAction | null
   chat: ArkChatMessage[]
+  chatAttachments: ArkChatAttachment[]
   mail: { sentCount: number; refusal: string | null }
   /** Monotonic tick: the only clock in the machine, so replays are identical. */
   clock: number
@@ -177,12 +265,31 @@ export type ArkDemoState = {
 export type ArkAction =
   | { type: 'set-workspace-tab'; tab: ArkWorkspaceTab }
   | { type: 'set-sidebar-tab'; tab: ArkSidebarTab }
+  | { type: 'open-note'; path: string }
   | { type: 'organize-note' }
+  | {
+      type: 'add-annotation'
+      notePath?: string
+      scope?: 'selection' | 'page'
+      tag?: ArkAnnotationTag
+      section?: string
+      excerpt?: string
+      comment: string
+    }
+  | { type: 'toggle-annotation-status'; id: string }
+  | { type: 'delete-annotation'; id: string }
+  | { type: 'revise-annotations'; notePath?: string }
   | { type: 'undo-latest' }
   | { type: 'undo-snapshot'; commit: string }
   | { type: 'collect-submit'; url: string; host: ArkHostId }
   | { type: 'collect-finish'; id: string }
   | { type: 'collect-retry'; id: string }
+  | { type: 'gardener-plan'; topic?: string }
+  | { type: 'gardener-toggle-candidate'; clusterId: string; path: string }
+  | { type: 'gardener-discard-cluster'; clusterId: string }
+  | { type: 'gardener-synthesize'; clusterId?: string; material?: string }
+  | { type: 'gardener-toggle-deletion'; jobId: string; id: string }
+  | { type: 'gardener-execute-delete'; jobId: string }
   | {
       type: 'create-task'
       title: string
@@ -199,6 +306,8 @@ export type ArkAction =
       query?: string
       month?: string
     }
+  | { type: 'attach-chat-context'; kind?: string; label: string }
+  | { type: 'send-chat-message'; text: string }
   | { type: 'run-channel-action'; host: ArkHostId; action: string }
   | { type: 'request-agentmail-send' }
   | { type: 'resolve-pending-action'; decision: 'approve' | 'reject' }
@@ -240,6 +349,7 @@ export const ARK_TASKS_WEEK_DATES = machine.ARK_TASKS_WEEK_DATES as string[]
 export const ARK_HOSTS = machine.ARK_HOSTS as ArkHostId[]
 export const ARK_WORKSPACE_TABS = machine.ARK_WORKSPACE_TABS as ArkWorkspaceTab[]
 export const ARK_SIDEBAR_TABS = machine.ARK_SIDEBAR_TABS as ArkSidebarTab[]
+export const ARK_ANNOTATION_TAGS = machine.ARK_ANNOTATION_TAGS as ArkAnnotationTag[]
 export const ARK_ACTION_TYPES = machine.ARK_ACTION_TYPES as string[]
 export const ARK_CHANNELS = machine.ARK_CHANNELS as ArkChannel[]
 export const ARK_SCENARIO_META = machine.ARK_SCENARIO_META as ArkScenarioMeta[]

@@ -240,10 +240,12 @@ describe('ark workbench v2 content contract', () => {
     expect(ark?.partCount).toBe(4)
 
     const highlights = (ark?.highlights ?? []).join(' ')
-    expect(highlights).toContain('658')
+    expect(highlights).toContain('2,300+')
     expect(highlights).toMatch(/2k/)
     expect(highlights).toMatch(/4k/)
     expect(highlights).toMatch(/双宿主|Claude Code/)
+    expect(highlights).toMatch(/批注共笔/)
+    expect(highlights).toMatch(/知识园丁/)
     expect(highlights).toMatch(/Trace|Rubric|回归/)
 
     const hrefs = (ark?.links ?? []).map((link) => link.href)
@@ -301,7 +303,7 @@ describe('ark workbench v2 content contract', () => {
     expect(publicText).not.toContain('563')
 
     expect(body).toContain('v2 开源发布准备中')
-    expect(body).toContain('658')
+    expect(body).toContain('2,300+')
     expect(body).toMatch(/2k/)
     expect(body).toMatch(/4k/)
     expect(body).toMatch(/Claude Code/)
@@ -435,7 +437,7 @@ describe('ark workbench v2 content contract', () => {
     expect(aboutSource).not.toContain('五套独立账本')
     expect(aboutSource).not.toContain('155 文件')
     expect(aboutSource).not.toContain('563 条记录')
-    expect(aboutSource).toContain('658')
+    expect(aboutSource).toContain('2,300+')
     expect(aboutSource).toContain('/projects/ark-workbench/demo/')
     expect(aboutSource).toContain('/projects/finance-review-agent/demo/')
     expect(aboutSource).toContain('/projects/english-content-workbench/demo/')

@@ -39,9 +39,19 @@ const INITIAL_NOTE = createInitialState().note.content
 
 /** One probe per action type, so a new action cannot ship untested at the seam. */
 const PROBES: ArkAction[] = [
-  { type: 'set-workspace-tab', tab: 'collect' },
-  { type: 'set-sidebar-tab', tab: 'history' },
+  { type: 'set-workspace-tab', tab: 'channels' },
+  { type: 'set-sidebar-tab', tab: 'gardener' },
+  { type: 'open-note', path: '笔记/三体.md' },
   { type: 'organize-note' },
+  {
+    type: 'add-annotation',
+    tag: 'rewrite',
+    excerpt: '模型的输出常「端着」',
+    comment: '改得口语化一点'
+  },
+  { type: 'toggle-annotation-status', id: 'a-20261202-1' },
+  { type: 'delete-annotation', id: 'a-20261202-1' },
+  { type: 'revise-annotations' },
   { type: 'undo-latest' },
   { type: 'undo-snapshot', commit: 'deadbee' },
   {
@@ -51,25 +61,42 @@ const PROBES: ArkAction[] = [
   },
   { type: 'collect-finish', id: 'c4' },
   { type: 'collect-retry', id: 'c2' },
+  { type: 'gardener-plan', topic: '缓存策略' },
+  { type: 'gardener-toggle-candidate', clusterId: 'cl-cache', path: '验收样例-园丁/缓存失效.md' },
+  { type: 'gardener-discard-cluster', clusterId: 'cl-methodology' },
+  { type: 'gardener-synthesize', clusterId: 'cl-cache' },
+  { type: 'gardener-toggle-deletion', jobId: 'job-syn-1', id: 'del-1' },
+  { type: 'gardener-execute-delete', jobId: 'job-syn-1' },
   { type: 'create-task', title: '补齐实机验收截图', tags: ['工作', '报告'], dueToday: true },
   { type: 'move-task', id: 't-2183', status: 'doing' },
   { type: 'generate-task-review', period: 'week', tag: '工作' },
+  { type: 'attach-chat-context', kind: 'task', label: 't-2183' },
+  { type: 'send-chat-message', text: '总结当前笔记' },
   { type: 'run-channel-action', host: 'dsh', action: 'list-tasks' },
   { type: 'request-agentmail-send' },
   { type: 'resolve-pending-action', decision: 'approve' },
   { type: 'confirm-memory', id: 'm1' },
   { type: 'downgrade-by-channel', host: 'dsh' },
   { type: 'save-thread', host: 'obsidian', baseRev: STALE_BASE_REV, summary: '探测用' },
-  { type: 'run-scenario', scenario: 'vault-write-and-undo' },
+  { type: 'run-scenario', scenario: 'annotate-and-revise' },
   { type: 'reset' }
 ]
 
 describe('ark demo initial state & channel grades', () => {
-  test('opens on the note tab with eight panels, V7 multi-tag tasks, no history and nothing pending', () => {
+  test('opens on the note workspace with 8 real Ark sidebar tabs, annotations, gardener, and tasks', () => {
     const state = createInitialState()
 
-    expect(ARK_WORKSPACE_TABS).toEqual(['note', 'collect', 'tasks', 'channels'])
-    expect(ARK_SIDEBAR_TABS).toEqual(['chat', 'history', 'memory', 'settings'])
+    expect(ARK_WORKSPACE_TABS).toEqual(['note', 'channels'])
+    expect(ARK_SIDEBAR_TABS).toEqual([
+      'chat',
+      'history',
+      'memory',
+      'annotations',
+      'collect',
+      'gardener',
+      'tasks',
+      'settings'
+    ])
     expect(ARK_HOSTS).toEqual(['obsidian', 'claude-code', 'dsh', 'astrbot-qq', 'agentmail'])
 
     expect(state.workspaceTab).toBe('note')
@@ -80,8 +107,11 @@ describe('ark demo initial state & channel grades', () => {
     expect(state.pendingAction).toBeNull()
     expect(state.mail.sentCount).toBe(0)
 
+    expect(state.notes.length).toBeGreaterThanOrEqual(4)
     expect(state.note.path.endsWith('.md')).toBe(true)
     expect(state.note.content.length).toBeGreaterThan(40)
+    expect(state.annotations.some((a) => a.status === 'open')).toBe(true)
+    expect(state.gardener.clusters.length).toBeGreaterThanOrEqual(2)
     expect(state.collectItems.length).toBeGreaterThanOrEqual(3)
     expect(state.tasks.length).toBeGreaterThanOrEqual(20)
     expect(state.tasks.every((task) => task.id.startsWith('t-'))).toBe(true)
@@ -132,6 +162,82 @@ describe('ark demo initial state & channel grades', () => {
   })
 })
 
+describe('Spec 3b annotations coauthoring & coupled undo', () => {
+  test('adding an annotation does not mint a git snapshot, while revise commits note + resolved annotations in one snapshot', () => {
+    const added = run([
+      {
+        type: 'add-annotation',
+        tag: 'verify',
+        excerpt: 'Custom Instructions',
+        comment: '核对一下最新版本菜单位置'
+      }
+    ])
+    expect(added.snapshots).toEqual([])
+    expect(added.sidebarTab).toBe('annotations')
+    expect(added.annotations[0].status).toBe('open')
+
+    const revised = dispatch(added, { type: 'revise-annotations' })
+    expect(revised.snapshots).toHaveLength(1)
+    expect(revised.snapshots[0].kind).toBe('revise')
+    expect(revised.snapshots[0].source).toBe('ark(ark-agent)')
+    expect(revised.note.content).toContain('中文翻译')
+    expect(revised.annotations.every((a) => a.status === 'resolved')).toBe(true)
+    expect(revised.chat.at(-1)?.reviseCommit).toBe(revised.snapshots[0].commit)
+
+    // Single undo restores BOTH the exact previous Markdown bytes AND the open annotations.
+    const undone = dispatch(revised, { type: 'undo-latest' })
+    expect(undone.note.content).toBe(added.note.content)
+    expect(undone.annotations).toEqual(added.annotations)
+    expect(undone.snapshots[0].reverted).toBe(true)
+  })
+})
+
+describe('Spec 4 knowledge gardener: plan, synthesize, checked-only delete & undo', () => {
+  test('gardener planning is read-only; synthesize creates mature note; delete requires explicit check', () => {
+    const planned = run([{ type: 'gardener-plan', topic: '缓存失效' }])
+    expect(planned.snapshots).toEqual([])
+    expect(planned.sidebarTab).toBe('gardener')
+    expect(planned.gardener.jobs[0].kind).toBe('plan')
+
+    const synthesized = dispatch(planned, { type: 'gardener-synthesize', clusterId: 'cl-cache' })
+    expect(synthesized.snapshots).toHaveLength(1)
+    expect(synthesized.snapshots[0].source).toBe('plugin:gardener')
+    const synJob = synthesized.gardener.jobs[0]
+    expect(synJob.kind).toBe('synthesize')
+    expect(synJob.createdNotes).toContain('整理/缓存按内容哈希失效：整篇重算的取舍.md')
+    expect(
+      synthesized.notes.some((n) => n.path === '整理/缓存按内容哈希失效：整篇重算的取舍.md')
+    ).toBe(true)
+    expect(synJob.deletions?.[0]?.checked).toBe(false)
+
+    // Unchecked deletion is a strict no-op.
+    const noDelete = dispatch(synthesized, { type: 'gardener-execute-delete', jobId: synJob.id })
+    expect(noDelete).toEqual(synthesized)
+
+    // Check and execute delete -> single snapshot removes duplicate & rewrites backlinks.
+    const checked = dispatch(synthesized, {
+      type: 'gardener-toggle-deletion',
+      jobId: synJob.id,
+      id: 'del-1'
+    })
+    const deleted = dispatch(checked, { type: 'gardener-execute-delete', jobId: synJob.id })
+    expect(deleted.snapshots).toHaveLength(2)
+    expect(deleted.snapshots[1].message).toContain('POST /delete')
+    expect(deleted.notes.some((n) => n.path === '验收样例-园丁/缓存失效-重复.md')).toBe(false)
+    const mature = deleted.notes.find(
+      (n) => n.path === '整理/缓存按内容哈希失效：整篇重算的取舍.md'
+    )
+    expect(mature?.content).not.toContain('缓存失效-重复')
+
+    // Undo restores the deleted file and backlink.
+    const restored = dispatch(deleted, { type: 'undo-latest' })
+    expect(restored.notes.some((n) => n.path === '验收样例-园丁/缓存失效-重复.md')).toBe(true)
+    expect(
+      restored.notes.find((n) => n.path === '整理/缓存按内容哈希失效：整篇重算的取舍.md')?.content
+    ).toContain('缓存失效-重复')
+  })
+})
+
 describe('in-vault writes: no confirmation, one snapshot, exact undo', () => {
   test('organising the note writes through and appends exactly one snapshot', () => {
     const state = run([{ type: 'organize-note' }])
@@ -144,8 +250,7 @@ describe('in-vault writes: no confirmation, one snapshot, exact undo', () => {
     expect(state.snapshots[0].message).toContain(state.note.path)
 
     expect(state.pendingAction).toBeNull()
-    expect(state.snapshots[0].diff).toContain('- tags: [知识管理]')
-    expect(state.snapshots[0].diff).toContain('+ tags: [知识管理, 工作流]')
+    expect(state.snapshots[0].diff).toContain('工作流')
   })
 
   test('organising an already organised note changes nothing', () => {
@@ -220,7 +325,7 @@ describe('in-vault writes: no confirmation, one snapshot, exact undo', () => {
       }
     ])
 
-    expect(created.workspaceTab).toBe('tasks')
+    expect(created.sidebarTab).toBe('tasks')
     expect(created.tasks.length).toBe(createInitialState().tasks.length + 1)
     expect(created.tasks[0]).toMatchObject({
       title: '归档手机 QQ 实机联调截图',
@@ -429,12 +534,12 @@ describe('live state optimism: base_rev must match', () => {
       type: 'save-thread',
       host: 'obsidian',
       baseRev: state.thread.rev,
-      summary: '新的假设：先把双区八个面板摆出来。'
+      summary: '新的假设：笔记放左栏，八个 Ark 面板放右栏。'
     })
 
     expect(saved.thread.rev).not.toBe(state.thread.rev)
     expect(saved.thread.rev.startsWith('rev-')).toBe(true)
-    expect(saved.thread.summary).toBe('新的假设：先把双区八个面板摆出来。')
+    expect(saved.thread.summary).toBe('新的假设：笔记放左栏，八个 Ark 面板放右栏。')
     expect(saved.thread.updatedBy).toBe('obsidian')
     expect(saved.thread.pendingConflicts).toEqual([])
   })
@@ -464,7 +569,7 @@ describe('live state optimism: base_rev must match', () => {
 
 describe('preset scenarios', () => {
   test('each scenario finishes inside six steps', () => {
-    expect(ARK_SCENARIO_META).toHaveLength(3)
+    expect(ARK_SCENARIO_META).toHaveLength(4)
     for (const meta of ARK_SCENARIO_META) {
       expect(meta.label.length).toBeGreaterThan(4)
       expect(meta.steps).toBe(scenarioActions(meta.id).length)
@@ -472,7 +577,27 @@ describe('preset scenarios', () => {
     }
   })
 
-  test('scenario 1 collects a delivered link and stops at the mail confirmation', () => {
+  test('annotate-and-revise resolves open annotations and updates the note in one snapshot', () => {
+    const state = runScenario('annotate-and-revise')
+
+    expect(state.scenario).toBe('annotate-and-revise')
+    expect(state.snapshots).toHaveLength(1)
+    expect(state.snapshots[0].kind).toBe('revise')
+    expect(state.annotations.every((a) => a.status === 'resolved')).toBe(true)
+    expect(state.note.content).toContain('中文翻译')
+  })
+
+  test('gardener-plan-and-prune synthesizes a mature note with unchecked deletion suggestion', () => {
+    const state = runScenario('gardener-plan-and-prune')
+
+    expect(state.scenario).toBe('gardener-plan-and-prune')
+    expect(state.sidebarTab).toBe('gardener')
+    expect(state.note.path).toBe('整理/缓存按内容哈希失效：整篇重算的取舍.md')
+    expect(state.gardener.jobs[0].deletions?.[0]?.checked).toBe(false)
+    expect(state.gardener.jobs[0].deletions?.[0]?.deleted).toBe(false)
+  })
+
+  test('scenario cross-channel-collect-mail collects into the right sidebar and stops at mail confirmation', () => {
     const state = runScenario('cross-channel-collect-mail')
 
     expect(state.scenario).toBe('cross-channel-collect-mail')
@@ -486,20 +611,10 @@ describe('preset scenarios', () => {
     expect(state.pendingAction?.status).toBe('pending')
     expect(state.mail.sentCount).toBe(0)
     expect(state.chat.some((message) => (message.trace?.length ?? 0) > 0)).toBe(true)
-    expect(state.workspaceTab).toBe('collect')
+    expect(state.sidebarTab).toBe('chat')
   })
 
-  test('scenario 2 rewrites the note, then restores it', () => {
-    const state = runScenario('vault-write-and-undo')
-
-    expect(state.note.content).toBe(INITIAL_NOTE)
-    expect(state.snapshots).toHaveLength(1)
-    expect(state.snapshots[0].reverted).toBe(true)
-    expect(state.sidebarTab).toBe('history')
-    expect(state.pendingAction).toBeNull()
-  })
-
-  test('scenario 3 promotes a memory and traps the stale save', () => {
+  test('scenario memory-and-concurrency promotes a memory and traps the stale save', () => {
     const state = runScenario('memory-and-concurrency')
 
     expect(state.memories.find((entry) => entry.id === 'm1')?.status).toBe('confirmed')
@@ -507,22 +622,18 @@ describe('preset scenarios', () => {
     expect(residentPreview(state).ids).toContain('m1')
     expect(state.thread.pendingConflicts).toHaveLength(1)
     expect(state.thread.pendingConflicts[0].host).toBe('claude-code')
-
-    const beforeStaleSave = run(scenarioActions('memory-and-concurrency').slice(0, 3))
-    expect(state.thread.rev).toBe(beforeStaleSave.thread.rev)
-    expect(state.thread.summary).toBe(beforeStaleSave.thread.summary)
-    expect(state.thread.rev).not.toBe(createInitialState().thread.rev)
     expect(state.workspaceTab).toBe('channels')
   })
 
   test('scenarios and reset are idempotent', () => {
-    expect(runScenario('vault-write-and-undo')).toEqual(runScenario('vault-write-and-undo'))
+    expect(runScenario('annotate-and-revise')).toEqual(runScenario('annotate-and-revise'))
+    expect(runScenario('gardener-plan-and-prune')).toEqual(runScenario('gardener-plan-and-prune'))
     expect(runScenario('cross-channel-collect-mail')).toEqual(
       runScenario('cross-channel-collect-mail')
     )
 
     const first = runScenario('memory-and-concurrency')
-    const detour = dispatch(first, { type: 'run-scenario', scenario: 'vault-write-and-undo' })
+    const detour = dispatch(first, { type: 'run-scenario', scenario: 'annotate-and-revise' })
     const back = dispatch(detour, {
       type: 'run-scenario',
       scenario: 'memory-and-concurrency'

@@ -46,12 +46,17 @@ describe('demo page mirrors the authoritative state machine', () => {
     for (const action of ARK_ACTION_TYPES) expect(page).toContain(action)
   })
 
-  test('the page carries every invariant string for memory, V7 tasks workbench, and product switcher', () => {
+  test('the page carries every invariant string for memory, annotations, gardener, V7 tasks, resizable sidebar, and product switcher', () => {
     for (const fragment of [
       MEMORY_INFERRED_PREFIX,
       'pendingConflicts',
       'baseRev',
       '已撤销',
+      '一键交给 Agent 改稿',
+      '查看双栏 Diff',
+      '执行删除',
+      '全库规划',
+      '确认并开始整理',
       '插件 context.md（今日到期）',
       '搜索看板任务…',
       '现算 · 不产生文件',
@@ -60,6 +65,7 @@ describe('demo page mirrors the authoritative state machine', () => {
       '生成月报',
       '生成年报',
       '精力流向',
+      'data-resizer',
       '/projects/ark-workbench/product/',
       '切换看「产品概念页」版'
     ]) {
@@ -96,7 +102,7 @@ describe('demo page mirrors the authoritative state machine', () => {
     expect(amber).not.toBe(green)
   })
 
-  test('all eight panels, three scenarios and the reset control are reachable', () => {
+  test('all ten panels (2 workspace + 8 Ark sidebar), four scenarios and the reset control are reachable', () => {
     for (const tab of [...ARK_WORKSPACE_TABS, ...ARK_SIDEBAR_TABS]) expect(page).toContain(tab)
     for (const scenario of ARK_SCENARIO_META) {
       expect(page).toContain(scenario.id)

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ark v2 · 常驻本机的个人知识与多端 Agent 大脑</title>
-<meta name="description" content="Ark v2 产品概念页：Vault 里的 Markdown 是唯一真源，Obsidian、Claude Code、DSH 与手机 QQ 共用同一个本机大脑。免弹窗直写配 Git 快照回滚，外部动作事前确认。">
+<title>Ark v2 · 给 Obsidian 用户的开源 AI 共笔工作台</title>
+<meta name="description" content="把本地 Obsidian Markdown 笔记库变成 AI 敢放手改、换设备也不失忆的共笔工作台：划词批注共笔、词级 Diff 单快照撤销、后台知识园丁勾选删重、跨端采集与多宿主同脑。">
 <link rel="icon" href="/favicon.svg">
 <script>
   (function () {
@@ -45,53 +45,54 @@
     --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
     --r-sm: 8px;
     --r-md: 12px;
-    --r-lg: 18px;
-    --r-xl: 24px;
+    --r-lg: 16px;
+    --r-xl: 22px;
   }
 
   html[data-theme='light'] {
     color-scheme: light;
     --bg: hsl(210 33% 99%);
-    --bg-subtle: hsl(210 24% 96.6%);
+    --bg-subtle: hsl(210 24% 96.4%);
     --surface: hsl(0 0% 100%);
-    --surface-2: hsl(215 20% 97.4%);
+    --surface-2: hsl(214 22% 97.2%);
     --border: hsl(220 13% 89%);
-    --border-strong: hsl(215 14% 80%);
-    --ink: hsl(240 10% 6%);
-    --muted: hsl(240 4.5% 34%);
-    --faint: hsl(240 4% 52%);
-    --accent: hsl(200 34% 37%);
+    --border-strong: hsl(215 14% 78%);
+    --ink: hsl(240 10% 7%);
+    --muted: hsl(232 6% 36%);
+    --faint: hsl(230 5% 52%);
+    --accent: hsl(200 36% 37%);
     --accent-fg: hsl(0 0% 99%);
-    --accent-soft: hsl(200 34% 37% / 0.09);
-    --accent-ring: hsl(200 34% 37% / 0.28);
-    --ok: hsl(156 58% 29%);
+    --accent-soft: hsl(200 36% 37% / 0.09);
+    --accent-ring: hsl(200 36% 37% / 0.28);
+    --ok: hsl(156 58% 28%);
     --ok-soft: hsl(156 58% 34% / 0.1);
     --ok-border: hsl(156 52% 34% / 0.3);
-    --warn: hsl(34 86% 34%);
+    --warn: hsl(34 86% 33%);
     --warn-soft: hsl(38 90% 48% / 0.11);
     --warn-border: hsl(36 82% 40% / 0.32);
-    --danger: hsl(0 65% 44%);
-    --danger-soft: hsl(0 70% 50% / 0.09);
-    --shadow-lg: 0 1px 2px hsl(220 20% 10% / 0.04), 0 18px 48px -12px hsl(220 25% 12% / 0.09);
+    --danger: hsl(0 64% 44%);
+    --danger-soft: hsl(0 70% 50% / 0.1);
+    --danger-border: hsl(0 64% 46% / 0.3);
+    --shadow-lg: 0 1px 2px hsl(220 20% 10% / 0.04), 0 22px 52px -16px hsl(220 25% 12% / 0.11);
     --shadow-sm: 0 1px 2px hsl(220 20% 10% / 0.05);
-    --nav-bg: hsl(210 33% 99% / 0.84);
+    --nav-bg: hsl(210 33% 99% / 0.86);
   }
 
   html[data-theme='dark'] {
     color-scheme: dark;
     --bg: hsl(235 18% 6.2%);
-    --bg-subtle: hsl(235 16% 8.5%);
-    --surface: hsl(235 15% 10%);
-    --surface-2: hsl(235 14% 13%);
-    --border: hsl(235 10% 18.5%);
-    --border-strong: hsl(235 10% 26%);
+    --bg-subtle: hsl(235 16% 8.8%);
+    --surface: hsl(235 15% 10.5%);
+    --surface-2: hsl(235 14% 13.5%);
+    --border: hsl(235 10% 19%);
+    --border-strong: hsl(235 10% 28%);
     --ink: hsl(210 20% 96%);
-    --muted: hsl(220 9% 71%);
-    --faint: hsl(220 7% 52%);
-    --accent: hsl(196 92% 80%);
-    --accent-fg: hsl(235 22% 7%);
-    --accent-soft: hsl(196 92% 80% / 0.12);
-    --accent-ring: hsl(196 92% 80% / 0.34);
+    --muted: hsl(220 9% 73%);
+    --faint: hsl(220 7% 54%);
+    --accent: hsl(196 90% 78%);
+    --accent-fg: hsl(235 22% 8%);
+    --accent-soft: hsl(196 90% 78% / 0.12);
+    --accent-ring: hsl(196 90% 78% / 0.34);
     --ok: hsl(152 64% 68%);
     --ok-soft: hsl(152 64% 60% / 0.12);
     --ok-border: hsl(152 60% 62% / 0.32);
@@ -99,10 +100,11 @@
     --warn-soft: hsl(40 92% 64% / 0.13);
     --warn-border: hsl(40 90% 66% / 0.34);
     --danger: hsl(0 76% 72%);
-    --danger-soft: hsl(0 72% 62% / 0.13);
-    --shadow-lg: 0 1px 2px hsl(0 0% 0% / 0.45), 0 24px 56px -14px hsl(0 0% 0% / 0.58);
+    --danger-soft: hsl(0 72% 62% / 0.14);
+    --danger-border: hsl(0 70% 64% / 0.32);
+    --shadow-lg: 0 1px 2px hsl(0 0% 0% / 0.45), 0 24px 56px -14px hsl(0 0% 0% / 0.6);
     --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.35);
-    --nav-bg: hsl(235 18% 6.2% / 0.82);
+    --nav-bg: hsl(235 18% 6.2% / 0.85);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -111,7 +113,7 @@
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font: 15px/1.68 var(--font-sans);
+    font: 15px/1.7 var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
   a { color: inherit; text-decoration: none; }
@@ -122,7 +124,8 @@
     outline-offset: 2px;
   }
 
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .spacer { flex: 1; }
 
   /* ── Top Navigation ── */
   .nav {
@@ -135,7 +138,7 @@
     border-bottom: 1px solid var(--border);
   }
   .nav-inner {
-    max-width: 1100px;
+    max-width: 1120px;
     margin: 0 auto;
     padding: 10px 24px;
     min-height: 56px;
@@ -163,9 +166,9 @@
     place-items: center;
   }
   .brand-ver {
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 600;
-    padding: 1px 7px;
+    padding: 2px 8px;
     border-radius: 999px;
     background: var(--surface-2);
     border: 1px solid var(--border);
@@ -175,20 +178,20 @@
     display: flex;
     align-items: center;
     gap: 18px;
-    margin-left: 10px;
+    margin-left: 8px;
     font-size: 13.5px;
     color: var(--muted);
   }
   .nav-links a:hover { color: var(--ink); }
-  .spacer { flex: 1; }
   .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
   /* ── Buttons & Badges ── */
   .btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    padding: 7px 14px;
+    padding: 8px 15px;
     border-radius: var(--r-sm);
     font-size: 13.5px;
     font-weight: 550;
@@ -196,23 +199,29 @@
     background: var(--surface);
     color: var(--ink);
     box-shadow: var(--shadow-sm);
-    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
     white-space: nowrap;
   }
-  .btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-2); }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
   .btn-primary {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--accent-fg);
     font-weight: 600;
   }
-  .btn-primary:hover { background: var(--accent); filter: brightness(1.06); border-color: var(--accent); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); filter: brightness(1.06); }
   .btn-soft {
     background: var(--accent-soft);
     border-color: var(--accent-ring);
     color: var(--accent);
   }
-  .btn-soft:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .btn-soft:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+  .btn-danger-soft {
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
   .btn-sm { padding: 5px 11px; font-size: 12.5px; }
 
   .theme-btn {
@@ -231,12 +240,12 @@
     position: absolute;
     width: 16px;
     height: 16px;
-    transition: opacity 0.24s ease, filter 0.24s ease, transform 0.24s ease;
+    transition: opacity 0.22s ease, transform 0.22s ease;
   }
-  .theme-btn .sun { opacity: 0; filter: blur(4px); transform: scale(0.65); }
-  .theme-btn .moon { opacity: 1; filter: blur(0); transform: scale(1); }
-  html[data-theme='light'] .theme-btn .sun { opacity: 1; filter: blur(0); transform: scale(1); }
-  html[data-theme='light'] .theme-btn .moon { opacity: 0; filter: blur(4px); transform: scale(0.65); }
+  .theme-btn .sun { opacity: 0; transform: scale(0.7); }
+  .theme-btn .moon { opacity: 1; transform: scale(1); }
+  html[data-theme='light'] .theme-btn .sun { opacity: 1; transform: scale(1); }
+  html[data-theme='light'] .theme-btn .moon { opacity: 0; transform: scale(0.7); }
 
   .pill {
     display: inline-flex;
@@ -249,135 +258,159 @@
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--muted);
+    white-space: nowrap;
   }
   .pill.ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
   .pill.warn { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+  .pill.danger { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
   .pill.accent { background: var(--accent-soft); border-color: var(--accent-ring); color: var(--accent); }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
   /* ── Hero ── */
-  .hero { padding: 64px 0 56px; }
-  .eyebrow-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .hero { padding: 56px 0 48px; }
+  .hero-badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
   .hero h1 {
     margin: 0 0 18px;
-    font-size: clamp(2rem, 4.2vw, 3.25rem);
-    line-height: 1.16;
+    font-size: clamp(1.95rem, 3.8vw, 3.05rem);
+    line-height: 1.18;
     letter-spacing: -0.025em;
     font-weight: 700;
-    max-width: 19ch;
+    max-width: 24ch;
   }
-  .hero h1 em {
-    font-style: normal;
-    color: var(--accent);
-  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
   .hero-lede {
     margin: 0 0 26px;
-    max-width: 64ch;
-    font-size: 16.5px;
-    line-height: 1.72;
+    max-width: 68ch;
+    font-size: 16px;
+    line-height: 1.75;
     color: var(--muted);
   }
-  .hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
-  .hero-meta {
+  .hero-lede strong { color: var(--ink); font-weight: 600; }
+  .hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .hero-proof {
     font-size: 12.5px;
     color: var(--faint);
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 16px;
-    margin-bottom: 36px;
+    gap: 8px 20px;
+    margin-bottom: 34px;
   }
+  .hero-proof span { display: inline-flex; align-items: center; gap: 6px; }
 
-  /* ── Interactive Showcase Window ── */
-  .stage-card {
+  /* ── Real Obsidian Showcase ── */
+  .showcase {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--r-xl);
     box-shadow: var(--shadow-lg);
     overflow: hidden;
   }
-  .stage-tabs {
+  .showcase-tabs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-bottom: 1px solid var(--border);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
   }
-  .stab {
-    padding: 14px 18px;
+  .shot-tab {
+    padding: 13px 14px;
     text-align: left;
     border-right: 1px solid var(--border);
-    transition: background 0.15s ease;
     display: flex;
     flex-direction: column;
     gap: 3px;
+    transition: background 0.15s ease;
   }
-  .stab:last-child { border-right: 0; }
-  .stab:hover { background: var(--surface-2); }
-  .stab[aria-selected='true'] {
+  .shot-tab:last-child { border-right: 0; }
+  .shot-tab:hover { background: var(--surface-2); }
+  .shot-tab[aria-selected='true'] {
     background: var(--surface);
     box-shadow: inset 0 -2px 0 var(--accent);
   }
-  .stab-num { font-size: 11px; font-weight: 650; color: var(--accent); letter-spacing: 0.05em; }
-  .stab-title { font-size: 14px; font-weight: 650; color: var(--ink); }
-  .stab-sub { font-size: 12px; color: var(--muted); }
+  .shot-kicker { font-size: 11px; font-weight: 650; color: var(--accent); letter-spacing: 0.04em; }
+  .shot-title { font-size: 13.5px; font-weight: 650; color: var(--ink); }
+  .shot-sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
 
-  .stage-split {
+  .showcase-body {
     display: grid;
-    grid-template-columns: 1.06fr 0.94fr;
-    min-height: 370px;
+    grid-template-columns: 1.42fr 0.58fr;
+    align-items: stretch;
   }
-  .stage-pane { padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  .stage-pane + .stage-pane { border-left: 1px solid var(--border); background: var(--surface-2); }
-  .pane-kicker {
+  .shot-stage {
+    position: relative;
+    padding: 16px;
+    background: var(--bg-subtle);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .shot-frame {
+    position: relative;
+    border-radius: var(--r-md);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--surface);
+    cursor: zoom-in;
+  }
+  .shot-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1600 / 855;
+    object-fit: cover;
+  }
+  .shot-zoom-badge {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: hsl(240 16% 10% / 0.78);
+    color: #fff;
+    border: 1px solid hsl(0 0% 100% / 0.22);
+    backdrop-filter: blur(6px);
+  }
+  .shot-subtoggle {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
     font-size: 12px;
     color: var(--faint);
   }
-  .md-box {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
-    padding: 14px 16px;
-    font: 12.5px/1.68 var(--font-mono);
-    white-space: pre-wrap;
-    word-break: break-word;
-    color: var(--ink);
-    flex: 1;
-  }
-  .md-fm { color: var(--faint); }
-  .md-add {
-    display: block;
-    background: var(--ok-soft);
-    color: var(--ok);
-    padding: 1px 6px;
-    margin: 2px -6px;
-    border-radius: 4px;
-  }
-  .md-link { color: var(--accent); font-weight: 600; }
-
-  .event-list { display: flex; flex-direction: column; gap: 10px; }
-  .event-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
-    padding: 12px 14px;
-    font-size: 13px;
-  }
-  .event-card.confirm { border-color: var(--warn-border); background: var(--warn-soft); }
-  .event-head {
+  .shot-aside {
+    padding: 20px 22px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
-    font-size: 12px;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--surface);
+  }
+  .shot-aside h3 { margin: 0; font-size: 17px; line-height: 1.35; }
+  .shot-aside p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+  .point-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .point-list li {
+    padding: 9px 11px;
+    border-radius: var(--r-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    line-height: 1.55;
     color: var(--muted);
   }
+  .point-list strong { color: var(--ink); }
 
   /* ── Chapters ── */
-  .chapter { padding: 72px 0; border-top: 1px solid var(--border); }
+  .chapter { padding: 68px 0; border-top: 1px solid var(--border); }
   .sec-kicker {
     font-size: 12px;
     font-weight: 650;
@@ -388,75 +421,156 @@
   }
   .chapter h2 {
     margin: 0 0 12px;
-    font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+    font-size: clamp(1.5rem, 2.7vw, 2.1rem);
     line-height: 1.24;
     letter-spacing: -0.02em;
   }
   .chapter-lede {
-    margin: 0 0 32px;
-    max-width: 64ch;
+    margin: 0 0 30px;
+    max-width: 66ch;
     color: var(--muted);
     font-size: 15.5px;
   }
 
-  /* ── Chapter 1: Multi-Host Brain ── */
-  .host-grid {
+  /* ── Pain vs Solution Grid ── */
+  .pain-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-  .host-btn {
-    padding: 13px 14px;
-    border-radius: var(--r-md);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    transition: border-color 0.16s ease, background 0.16s ease;
-  }
-  .host-btn:hover { border-color: var(--border-strong); }
-  .host-btn[aria-pressed='true'] {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    box-shadow: 0 0 0 1px var(--accent);
-  }
-  .host-name { font-weight: 650; font-size: 14px; }
-  .host-proto { font-size: 11.5px; color: var(--muted); font-family: var(--font-mono); }
-
-  .host-inspector {
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
+  }
+  .pain-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--r-lg);
     padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
-  .budget-meter { display: flex; flex-direction: column; gap: 12px; }
-  .bar-track {
-    height: 9px;
-    border-radius: 999px;
-    background: var(--bg-subtle);
+  .pain-num { font-size: 11.5px; font-weight: 700; color: var(--accent); letter-spacing: 0.06em; }
+  .pain-card h3 { margin: 0; font-size: 17px; line-height: 1.38; }
+  .pain-row {
+    font-size: 13px;
+    line-height: 1.62;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
     border: 1px solid var(--border);
-    overflow: hidden;
+    background: var(--bg-subtle);
+    color: var(--muted);
   }
-  .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.25s ease; }
-  .bar-fill.ok { background: var(--ok); }
+  .pain-row.ark {
+    background: var(--accent-soft);
+    border-color: var(--accent-ring);
+    color: var(--ink);
+  }
+  .pain-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+    color: var(--faint);
+  }
+  .pain-row.ark .pain-label { color: var(--accent); }
 
-  /* ── Chapter 2: Collect & V7 Tasks Multi-View ── */
-  .view-bar {
+  /* ── 5 Scenarios Interactive Explorer ── */
+  .scene-list { display: flex; flex-direction: column; gap: 22px; }
+  .scene-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .scene-head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 12px 18px;
-    background: var(--bg-subtle);
-    border-bottom: 1px solid var(--border);
+    gap: 12px;
   }
+  .scene-head h3 { margin: 4px 0 0; font-size: 18px; line-height: 1.35; }
+  .scene-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+  }
+  .scene-explain {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-right: 1px solid var(--border);
+  }
+  .scene-explain p { margin: 0; font-size: 14px; color: var(--muted); }
+  .scene-demo {
+    padding: 22px 24px;
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .step-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .spill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12.5px;
+    font-weight: 550;
+    color: var(--muted);
+  }
+  .spill[aria-selected='true'], .spill.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .md-sheet {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.68;
+  }
+  .md-sheet.mono-box { font-family: var(--font-mono); font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
+  .ul-amber { text-decoration: underline wavy #d97706 1.5px; text-underline-offset: 3px; background: hsl(38 90% 50% / 0.12); border-radius: 3px; padding: 0 2px; }
+  .ul-blue { text-decoration: underline wavy #0284c7 1.5px; text-underline-offset: 3px; background: hsl(200 85% 50% / 0.12); border-radius: 3px; padding: 0 2px; }
+  .ul-green { text-decoration: underline wavy #059669 1.5px; text-underline-offset: 3px; background: hsl(156 60% 42% / 0.12); border-radius: 3px; padding: 0 2px; }
+
+  .diff-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .diff-col {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 10px 12px;
+    font: 12px/1.6 var(--font-mono);
+  }
+  .diff-del { background: var(--danger-soft); color: var(--danger); padding: 1px 4px; border-radius: 3px; text-decoration: line-through; }
+  .diff-add { background: var(--ok-soft); color: var(--ok); padding: 1px 4px; border-radius: 3px; }
+
+  .gardener-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .gardener-item input { margin-top: 3px; accent-color: var(--danger); width: 15px; height: 15px; cursor: pointer; }
+
   .seg-group {
     display: inline-flex;
     flex-wrap: wrap;
@@ -469,139 +583,102 @@
   .seg {
     padding: 5px 12px;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 550;
     color: var(--muted);
   }
-  .seg[aria-selected='true'] {
-    background: var(--accent);
-    color: var(--accent-fg);
-  }
-  .view-body { padding: 20px 22px; }
+  .seg[aria-selected='true'] { background: var(--accent); color: var(--accent-fg); }
 
-  .chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
-  .tchip {
-    padding: 3px 11px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    font-size: 12.5px;
-    color: var(--muted);
-  }
-  .tchip.on {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  .kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .kcol {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
+  /* ── Host Selector & Memory Gate ── */
+  .host-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
   }
-  .kcol-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 650; color: var(--muted); }
-  .kcard {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-sm);
-    padding: 10px 12px;
-    font-size: 13px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .kcard-tags { display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; }
-  .ktag { padding: 1px 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
-
-  .insight-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 18px; }
-  .heat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .heat-cell {
-    padding: 9px 10px;
-    border-radius: var(--r-sm);
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    font-size: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .heat-cell.lv1 { background: var(--accent-soft); border-color: var(--accent-ring); }
-  .heat-cell.lv2 { background: var(--ok-soft); border-color: var(--ok-border); font-weight: 600; }
-  .flow-rows { display: flex; flex-direction: column; gap: 9px; }
-  .flow-row {
-    display: grid;
-    grid-template-columns: 62px 1fr 78px;
-    align-items: center;
-    gap: 10px;
-    font-size: 12.5px;
-    cursor: pointer;
-  }
-  .flow-row:hover strong { color: var(--accent); }
-
-  /* ── Chapter 3: Bento Grid ── */
-  .bento { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
-  .bento-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
-    padding: 22px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .bento-card h3 { margin: 0; font-size: 18px; line-height: 1.35; }
-  .bento-card p { margin: 0; color: var(--muted); font-size: 14px; }
-  .mem-item {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
-    padding: 11px 13px;
-    font-size: 13px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .rule-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
-  .rule-list li {
-    padding: 10px 12px;
-    border-radius: var(--r-sm);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    font-size: 13.5px;
-  }
-  .rule-list strong { color: var(--ink); }
-
-  /* ── Chapter 4: Quickstart & Comparison Footer ── */
-  .steps-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
-  .step-btn {
-    padding: 12px 13px;
+  .host-btn {
+    padding: 11px 12px;
     border-radius: var(--r-md);
     border: 1px solid var(--border);
     background: var(--surface);
     text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
   }
-  .step-btn[aria-selected='true'] {
+  .host-btn[aria-pressed='true'] {
     border-color: var(--accent);
     background: var(--accent-soft);
+    box-shadow: 0 0 0 1px var(--accent);
   }
+  .bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.22s ease; }
+  .bar-fill.ok { background: var(--ok); }
+
+  /* ── 5 Hard Rules ── */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .rule-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rule-idx { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 0.06em; }
+  .rule-card h3 { margin: 0; font-size: 14.5px; line-height: 1.4; }
+  .rule-card p { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+
+  /* ── Dual-track Install ── */
+  .install-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .install-bar {
+    padding: 14px 20px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .install-body { padding: 22px 24px; }
+  .steps-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .step-btn {
+    padding: 10px 12px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    text-align: left;
+  }
+  .step-btn[aria-selected='true'] { border-color: var(--accent); background: var(--accent-soft); }
   .term-box {
-    background: hsl(235 20% 8%);
+    background: hsl(235 20% 8.5%);
     color: hsl(210 20% 94%);
     border: 1px solid hsl(235 12% 20%);
-    border-radius: var(--r-lg);
-    padding: 18px 20px;
+    border-radius: var(--r-md);
+    padding: 16px 18px;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 16px;
   }
-  .term-box pre { margin: 0; font: 13px/1.7 var(--font-mono); white-space: pre-wrap; word-break: break-all; }
+  .term-box pre { margin: 0; font: 12.5px/1.68 var(--font-mono); white-space: pre-wrap; word-break: break-word; }
   .copy-btn {
     padding: 5px 11px;
     border-radius: 6px;
@@ -613,9 +690,20 @@
   }
   .copy-btn:hover { border-color: hsl(196 92% 80%); }
 
-  .compare-banner {
-    margin: 56px 0 72px;
-    padding: 26px 28px;
+  /* ── Scope & Bottom CTA ── */
+  .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+  .scope-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 18px 20px;
+  }
+  .scope-card h3 { margin: 0 0 8px; font-size: 15.5px; }
+  .scope-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+
+  .final-cta {
+    margin-bottom: 72px;
+    padding: 28px;
     border-radius: var(--r-xl);
     border: 1px solid var(--accent-ring);
     background: var(--accent-soft);
@@ -625,34 +713,61 @@
     justify-content: space-between;
     gap: 18px;
   }
-  .compare-banner h3 { margin: 0 0 4px; font-size: 18px; }
-  .compare-banner p { margin: 0; color: var(--muted); font-size: 14px; max-width: 58ch; }
+  .final-cta h3 { margin: 0 0 6px; font-size: 19px; }
+  .final-cta p { margin: 0; color: var(--muted); font-size: 14px; max-width: 60ch; }
 
-  @media (max-width: 960px) {
-    .nav-links { display: none; }
-    .stage-tabs, .stage-split, .host-inspector, .kanban, .insight-grid, .bento {
-      grid-template-columns: 1fr;
-    }
-    .stab { border-right: 0; border-bottom: 1px solid var(--border); }
-    .stage-pane + .stage-pane { border-left: 0; border-top: 1px solid var(--border); }
-    .host-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .steps-grid { grid-template-columns: 1fr 1fr; }
+  /* ── Lightbox Modal ── */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: hsl(235 20% 6% / 0.84);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
   }
+  .lightbox.open { display: flex; }
+  .lightbox-inner {
+    max-width: min(1320px, 95vw);
+    max-height: 92vh;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+  }
+  .lightbox-bar {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .lightbox-img-wrap { overflow: auto; background: var(--bg); }
+  .lightbox-img-wrap img { display: block; max-width: 100%; height: auto; }
 
+  @media (max-width: 980px) {
+    .nav-links { display: none; }
+    .showcase-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .showcase-body, .scene-grid, .pain-grid, .scope-grid { grid-template-columns: 1fr; }
+    .shot-stage, .scene-explain { border-right: 0; border-bottom: 1px solid var(--border); }
+    .host-grid, .rules-grid, .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .diff-pair { grid-template-columns: 1fr; }
+  }
   @media (max-width: 560px) {
     .wrap, .nav-inner { padding-left: 16px; padding-right: 16px; }
-    .hero { padding: 38px 0 40px; }
+    .hero { padding: 36px 0 36px; }
     .chapter { padding: 48px 0; }
-    .host-grid, .steps-grid { grid-template-columns: 1fr; }
-    .heat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .showcase-tabs, .host-grid, .rules-grid, .steps-grid { grid-template-columns: 1fr; }
   }
-
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation: none !important;
-      transition: none !important;
-      scroll-behavior: auto !important;
-    }
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   }
 </style>
 </head>
@@ -663,23 +778,23 @@
         <span class="brand-mark" aria-hidden="true">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L3 8l9 5 9-5-9-5z"/><path d="M3 16l9 5 9-5"/><path d="M3 12l9 5 9-5"/></svg>
         </span>
-        <span>Ark</span>
-        <span class="brand-ver">v2 产品概念页</span>
+        <span>Ark v2</span>
+        <span class="brand-ver">产品概念</span>
       </a>
 
-      <nav class="nav-links" aria-label="页面章节">
-        <a href="#scenes">核心场景</a>
-        <a href="#hosts">多端大脑</a>
-        <a href="#views">采集与任务</a>
-        <a href="#trust">记忆与边界</a>
-        <a href="#quickstart">5 步启动</a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#screens">实机界面</a>
+        <a href="#why">为什么做</a>
+        <a href="#scenarios">五大场景</a>
+        <a href="#boundaries">安全边界</a>
+        <a href="#install">双轨安装</a>
       </nav>
 
       <span class="spacer"></span>
 
       <div class="nav-actions">
-        <a class="btn btn-sm btn-soft" href="/projects/ark-workbench/demo/">⚡ 切换看「完整工作台原型」 →</a>
-        <a class="btn btn-sm" href="/projects/ark-workbench">← 项目深读</a>
+        <a class="btn btn-sm btn-soft" href="/projects/ark-workbench/demo">⚡ 完整工作台 Demo →</a>
+        <a class="btn btn-sm" href="/projects/ark-workbench">← 工程深读</a>
         <button class="theme-btn" id="themeToggle" type="button" aria-label="切换深浅主题" title="切换深浅主题">
           <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -691,157 +806,309 @@
   <main id="top" class="wrap">
     <!-- Hero -->
     <section class="hero">
-      <div class="eyebrow-row">
-        <span class="pill ok"><span class="dot"></span>本地优先 · Markdown 唯一真源</span>
-        <span class="pill accent">单进程 ark serve · 标准 MCP 协议</span>
-        <span class="pill">658 项自动化测试守护</span>
+      <div class="hero-badge-row">
+        <span class="pill ok"><span class="dot"></span>Obsidian 开源插件 + 本机服务</span>
+        <span class="pill accent">本地 Markdown 唯一真源 · 零私有库</span>
+        <span class="pill">2,300+ 项自动化测试守护</span>
       </div>
 
-      <h1>笔记留在你的电脑里，你用的每个 Agent <em>共用同一个大脑。</em></h1>
+      <h1>把你的本地笔记库，变成 <em>AI 敢放手改、换设备也不失忆</em> 的共笔工作台。</h1>
 
       <p class="hero-lede">
-        出门在手机 QQ 随手丢一条视频或文章链接，回到电脑打开 Obsidian、Claude Code 或 DSH，接着上次的假设直接往下想。
-        改笔记不用逐次弹窗点同意——每次操作自动合成一条可撤销的 Git 快照；只有发邮件这类收不回来的外部动作，才停下来等你拍板。
+        市面上的「AI 第二大脑」总要你把笔记搬进它的云数据库。<strong>Ark 相反：直接长在你原本的 Obsidian 文件夹上。</strong>
+        你在文章里划词批注让它改稿、让后台园丁把上百篇碎片整理成体系、在手机 QQ 上随手收藏视频文章，或切到 Claude Code 继续干活——所有人与工具共用同一份纯文本 Markdown。
+        Vault 内每次操作自动打成<strong>1 个可整笔撤销的 Git 快照</strong>；只有删文件与发消息，永远留给你亲自拍板。
       </p>
 
       <div class="hero-ctas">
-        <a class="btn btn-primary" href="/projects/ark-workbench/demo/">打开完整交互工作台 →</a>
-        <a class="btn" href="#quickstart">5 步本地启动 ↓</a>
+        <a class="btn btn-primary" href="/projects/ark-workbench/demo">⚡ 30 秒在线体验完整工作台 Demo →</a>
+        <a class="btn" href="#install">安装指南（给人 / 给 Agent）↓</a>
         <a class="btn" href="/diagrams/ark-architecture.html" target="_blank" rel="noopener noreferrer">查看全渠道架构图 ↗</a>
       </div>
 
-      <div class="hero-meta">
-        <span>✓ 零私有数据库，索引与缓存删掉可完整重建</span>
+      <div class="hero-proof">
+        <span>✓ 关掉插件，你的笔记、任务与采集依然是普通 <code>.md</code></span>
         <span>✓ Obsidian / Claude Code / DSH / 手机 QQ 四端实机验收通过</span>
-        <span>✓ v2 开源发布整理中</span>
+        <span>✓ 提供人工 5 步安装与 Agent 自动安装双轨协议</span>
       </div>
 
-      <!-- Interactive 3-Story Stage -->
-      <div id="scenes" class="stage-card" aria-label="Ark 核心场景互动预览">
-        <div class="stage-tabs" role="tablist">
-          <button class="stab" role="tab" aria-selected="true" data-scene="collect">
-            <span class="stab-num">SCENE 01 · 输入</span>
-            <span class="stab-title">手机 QQ 随手丢链接采集</span>
-            <span class="stab-sub">AstrBot 调 /mcp → 字幕转写 → 结构化入库</span>
-          </button>
-          <button class="stab" role="tab" aria-selected="false" data-scene="resume">
-            <span class="stab-num">SCENE 02 · 接续</span>
-            <span class="stab-title">换个 Agent 接着上次往下想</span>
-            <span class="stab-sub">Live State 线程断点 + 乐观锁防覆盖</span>
-          </button>
-          <button class="stab" role="tab" aria-selected="false" data-scene="guard">
-            <span class="stab-num">SCENE 03 · 护栏</span>
-            <span class="stab-title">库内免弹窗直写 vs 外发拦截</span>
-            <span class="stab-sub">Git 单快照一键撤销 · 发邮件必经确认卡</span>
-          </button>
-        </div>
-
-        <div class="stage-split" id="sceneBody"></div>
+      <!-- Real Obsidian Screenshot Gallery -->
+      <div id="screens" class="showcase" aria-label="Obsidian 实机界面导览">
+        <div class="showcase-tabs" id="shotTabs" role="tablist"></div>
+        <div class="showcase-body" id="shotBody"></div>
       </div>
     </section>
 
-    <!-- Chapter 1: Multi-Host Ecosystem -->
-    <section id="hosts" class="chapter">
-      <div class="sec-kicker">01 · 多渠道共享大脑</div>
-      <h2>不同步第二份状态，因为根本没有第二份状态。</h2>
+    <!-- Chapter 1: Pain -> Ark Choice -->
+    <section id="why" class="chapter">
+      <div class="sec-kicker">01 · 为什么做 Ark</div>
+      <h2>笔记工具最怕三件事：吃灰、改坏、换个窗口就失忆。</h2>
       <p class="chapter-lede">
-        本机只跑一个 <code>ark serve</code> 常驻进程（<code>127.0.0.1:8650</code>），同时暴露 <code>/mcp</code> 与 <code>/v1</code>。
-        连自带的 <code>ark-agent</code> 也只经标准 MCP 客户端调内核——没有任何内部后门。点选下方任意入口查看它的真实接入链路与验收等级：
+        绝大多数个人知识库不是死在「不会记」，而是死在下面这三个日常断点上。Ark v2 的每一条设计都只围绕解决这三件事：
       </p>
 
-      <div class="host-grid" id="hostGrid" role="toolbar" aria-label="选择接入渠道"></div>
-      <div class="host-inspector" id="hostInspector"></div>
-    </section>
-
-    <!-- Chapter 2: Collect + V7 Tasks Multi-View -->
-    <section id="views" class="chapter">
-      <div class="sec-kicker">02 · 收集与任务，一份 Markdown 多维透视</div>
-      <h2>不建私有库。关掉插件，你的待办和摘录依然是普通笔记。</h2>
-      <p class="chapter-lede">
-        采集进来的文章视频和每日推进的任务，全部以标准 Markdown + Frontmatter 落在你的 Vault 目录里。
-        在界面上它是顺手的收件箱、多标签看板、月度热力与共现精力流向图；在磁盘上它永远受 Git 快照和全文检索保护。
-      </p>
-
-      <div class="stage-card">
-        <div class="view-bar">
-          <div class="seg-group" role="tablist" aria-label="插件视图切换">
-            <button class="seg" role="tab" aria-selected="true" data-view="tasks-board">📋 Tasks 自由多标签看板（V7）</button>
-            <button class="seg" role="tab" aria-selected="false" data-view="tasks-insight">📊 年度热力与共现流向（V7）</button>
-            <button class="seg" role="tab" aria-selected="false" data-view="collect-box">📥 Collect 跨端采集库</button>
+      <div class="pain-grid">
+        <article class="pain-card">
+          <span class="pain-num">PAIN 01 · 收藏与碎片吃灰</span>
+          <h3>手机上收藏了几百篇，电脑里还是孤岛</h3>
+          <div class="pain-row">
+            <span class="pain-label">常见方案的坑</span>
+            收藏夹和笔记软件各自为政；再买一个云端「第二大脑」，资料真源变成别人公司的数据库。
           </div>
-          <span class="pill">数据源：<code>Ark 工作区/{tasks,collect}/*.md</code> · 现算零额外文件</span>
-        </div>
-        <div class="view-body" id="pluginViewBody"></div>
+          <div class="pain-row ark">
+            <span class="pain-label">Ark 的解法</span>
+            <strong>跨端采集 + 后台园丁</strong>：手机 QQ 丢 B 站/公众号链接直接洗成 Markdown 进库；后台园丁定期把零散碎片归并成带出处双链的成熟笔记。
+          </div>
+        </article>
+
+        <article class="pain-card">
+          <span class="pain-num">PAIN 02 · 不敢放权让 AI 改稿</span>
+          <h3>每次弹窗点同意很烦，全自动又怕改乱删错</h3>
+          <div class="pain-row">
+            <span class="pain-label">常见方案的坑</span>
+            逐次弹权限框打断思路，弹到第三次就开始盲点；或者一键放开后 AI 把整段重写、顺手删错旧笔记。
+          </div>
+          <div class="pain-row ark">
+            <span class="pain-label">Ark 的解法</span>
+            <strong>可撤销的放手改，不可逆的才卡人</strong>：划词批注改稿免弹窗、1 个操作合成 1 个 Git 快照可整笔撤销；删除重复件必须人手动勾选。
+          </div>
+        </article>
+
+        <article class="pain-card">
+          <span class="pain-num">PAIN 03 · 多端切换重复交代</span>
+          <h3>在 Obsidian 聊一半，换 Claude Code 全得重说</h3>
+          <div class="pain-row">
+            <span class="pain-label">常见方案的坑</span>
+            桌面端、命令行 Agent、手机聊天各自一套记忆；或者模型把一句临时推测写进永久设定，越聊越歪。
+          </div>
+          <div class="pain-row ark">
+            <span class="pain-label">Ark 的解法</span>
+            <strong>单机单大脑 + 记忆防污染</strong>：本机只跑一个服务，所有客户端共享同一份断点与记忆；AI 猜测默认标为「未确认」，不准直接污染长期偏好。
+          </div>
+        </article>
       </div>
     </section>
 
-    <!-- Chapter 3: Memory Isolation & 5 Hard Rules -->
-    <section id="trust" class="chapter">
-      <div class="sec-kicker">03 · 记忆防污染与安全边界</div>
-      <h2>分得清「模型猜的」与「你亲口认的」，也守得住不可逆边界。</h2>
+    <!-- Chapter 2: Five Core Scenarios -->
+    <section id="scenarios" class="chapter">
+      <div class="sec-kicker">02 · 五大核心场景（点一点就能看懂）</div>
+      <h2>不讲抽象概念，直接看每天怎么用、出事怎么兜底。</h2>
       <p class="chapter-lede">
-        长期记忆最怕模型把一句随口推测当成你的永久偏好。Ark 在数据结构上把推断与结论彻底分开，并把整套系统收敛进五条不能破的硬约束。
+        下面把 Ark v2 最核心的五个日常工作流拆开给你试：从划词共笔改稿、知识园丁删重，到跨端采集任务、多宿主共享大脑。
       </p>
 
-      <div class="bento">
-        <div class="bento-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-            <h3>记忆防污染闸门（点按可交互）</h3>
-            <span class="pill accent" id="memBudgetPill">常驻层：125 / 2000 tok</span>
+      <div class="scene-list">
+        <!-- Scenario 1: Annotations & Atomic Revise -->
+        <article class="scene-box">
+          <div class="scene-head">
+            <div>
+              <span class="pill accent">场景 1 · 划词批注共笔</span>
+              <h3>像和真人编辑一起改稿：划几处批注，一键原子改完，还能整笔退回</h3>
+            </div>
+            <a class="btn btn-sm btn-soft" href="/projects/ark-workbench/demo">在工作台 Demo 亲自划词试一次 →</a>
           </div>
-          <p>
-            <code>remember</code> 工具没有直接写 <code>confirmed</code> 的参数：一切抽取结果默认带 <code>[推测，未确认]</code> 且<strong>绝不进入 2k 常驻层</strong>；确认后记录来源通道 <code>via</code>，误确认可按通道一键批量降级。
-          </p>
-          <div id="memDemoBox" style="display:flex;flex-direction:column;gap:8px"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px">
-            <button class="btn btn-sm" id="downgradeDshBtn" type="button">按通道批量降级（via: dsh）</button>
-            <button class="btn btn-sm" id="resetMemBtn" type="button">重置记忆演示</button>
+          <div class="scene-grid">
+            <div class="scene-explain">
+              <p>
+                不用在聊天框里用大段文字解释「第二段第三句太啰嗦、上面那个命令要写详细」。直接在笔记正文划选片段打批注（改文案 / 查证 / 删减），攒好一轮后点<strong>「一键交给 Agent 改稿」</strong>。
+              </p>
+              <ul class="point-list">
+                <li><strong>日常打批注不刷 Git 历史：</strong>你在界面增删批注只存本地工作区，不产生几十条垃圾 commit。</li>
+                <li><strong>改稿时正文与批注同步落盘：</strong>Agent 改完自动把对应批注标为「已解决」，整轮合成 1 个快照。</li>
+                <li><strong>红绿词级 Diff + 一键同步撤销：</strong>打开对比框一眼看清中英文改了哪几个词；点一下撤销，正文和批注状态同时回到改前。</li>
+              </ul>
+              <div class="step-pills" id="s1Tabs" role="tablist"></div>
+            </div>
+            <div class="scene-demo" id="s1Demo"></div>
           </div>
-        </div>
+        </article>
 
-        <div class="bento-card">
-          <h3>五条不可妥协的硬约束</h3>
-          <p>凡是 Git 快照能兜住的地方都不弹窗打断你；只在这五条底线上强制守死：</p>
-          <ul class="rule-list">
-            <li><strong>1. 原始素材只读：</strong><code>raw/</code> 与隐藏配置（<code>.git/</code>、<code>.env</code>、<code>ark.toml</code>）由路径守卫硬拒写。</li>
-            <li><strong>2. 一次操作一个快照：</strong>按用户意图而非单次工具调用合并提交 <code>ark(&lt;source&gt;)</code>，<code>git revert</code> 撤销不改写历史。</li>
-            <li><strong>3. 外部写动作必审：</strong>发邮件、对外发布不可逆，回环内暂停推 <code>pending_action</code>，拒绝结果如实回填给模型。</li>
-            <li><strong>4. 自有调用双上限预算：</strong>单次会话与每日 Token 双封顶，超出先截记忆再截断点并显式报告。</li>
-            <li><strong>5. 凭据只进 <code>.env</code>：</strong>绝不进仓库、不进 Vault 笔记、不落明文轨迹。</li>
+        <!-- Scenario 2: Knowledge Gardener -->
+        <article class="scene-box">
+          <div class="scene-head">
+            <div>
+              <span class="pill ok">场景 2 · 可控知识园丁</span>
+              <h3>后台异步整理百篇碎片，删除重复笔记永远由你亲自勾选</h3>
+            </div>
+            <span class="pill">三种入口：目录 / 标签 / 全库智能规划</span>
+          </div>
+          <div class="scene-grid">
+            <div class="scene-explain">
+              <p>
+                几十上百篇零散笔记怎么梳理而不塞爆模型上下文？先跑<strong>「智能规划」</strong>：只扫标题与摘要元数据列出主题聚类，你确认删掉不想要的簇，再交给后台作业引擎慢慢合成带来源引用的成熟笔记。
+              </p>
+              <ul class="point-list">
+                <li><strong>AI 绝不自己删文件：</strong>重复或过时的笔记只会列进「删除建议」，默认全部<strong>未勾选</strong>，勾选前删除按钮锁定禁用。</li>
+                <li><strong>删重自动修好全库双链：</strong>执行删除时，所有指向被删笔记的 <code>[[双链]]</code> 自动改指向成熟笔记，零断链。</li>
+                <li><strong>整批落入 1 个可回滚快照：</strong>后悔了在历史面板点一下撤销，被删笔记、双链和引用一次全回来。</li>
+              </ul>
+            </div>
+            <div class="scene-demo" id="s2Demo"></div>
+          </div>
+        </article>
+
+        <!-- Scenario 3: Collect & Markdown Tasks -->
+        <article class="scene-box">
+          <div class="scene-head">
+            <div>
+              <span class="pill">场景 3 · 跨端采集与 Markdown 任务</span>
+              <h3>不建私有数据库：关掉 Ark，你的待办和收藏依然是普通笔记</h3>
+            </div>
+            <div class="seg-group" id="s3Tabs" role="tablist">
+              <button class="seg" type="button" role="tab" aria-selected="true" data-s3="collect">📥 跨端采集箱</button>
+              <button class="seg" type="button" role="tab" aria-selected="false" data-s3="tasks">📋 任务看板与热力回顾</button>
+            </div>
+          </div>
+          <div class="scene-grid">
+            <div class="scene-explain" id="s3Explain"></div>
+            <div class="scene-demo" id="s3Demo"></div>
+          </div>
+        </article>
+
+        <!-- Scenario 4: Multi-host + Memory Isolation -->
+        <article class="scene-box">
+          <div class="scene-head">
+            <div>
+              <span class="pill accent">场景 4 · 多端同脑与记忆防污染</span>
+              <h3>本机只跑一个服务：换软件不丢上下文，AI 的猜测绝不冒充你的结论</h3>
+            </div>
+            <span class="pill ok">2k 常驻 + 4k 按需双层上下文</span>
+          </div>
+          <div class="scene-grid">
+            <div class="scene-explain">
+              <p>
+                本机只开一个常驻服务 <code>ark serve</code>（默认 <code>127.0.0.1:8650</code>），同时提供标准 <code>/mcp</code> 与 <code>/v1</code> 接口。点选左侧不同工具，查看它的真实接入方式与验收状态：
+              </p>
+              <div class="host-grid" id="hostGrid"></div>
+              <div id="hostDetail" class="md-sheet" style="margin-top:4px"></div>
+            </div>
+            <div class="scene-demo">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <strong style="font-size:14.5px">记忆防污染闸门（点按试试）</strong>
+                <span class="pill accent" id="memBudgetPill">常驻层：125 / 2000 tok</span>
+              </div>
+              <p style="margin:0;font-size:13px;color:var(--muted)">
+                <code>remember</code> 工具没有直接写「已确认」的参数：AI 抽取的结果默认带 <code>[推测，未确认]</code>，<strong>绝不进入每次对话都带的 2k 常驻层</strong>。确认时会记下来源通道（如 <code>via: dsh</code>），误确认可按通道一键批量降级。
+              </p>
+              <div id="memBox" style="display:flex;flex-direction:column;gap:8px"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-sm" id="downgradeDshBtn" type="button">按通道批量降级（via: dsh）</button>
+                <button class="btn btn-sm" id="resetMemBtn" type="button">重置记忆演示</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Chapter 3: 5 Hard Rules -->
+    <section id="boundaries" class="chapter">
+      <div class="sec-kicker">03 · 五条守死的安全底线</div>
+      <h2>Git 能兜住的地方不烦你；兜不住的地方，一条都不让步。</h2>
+      <p class="chapter-lede">
+        把「事前逐次弹窗审批」删掉之后，系统只剩下下面五条硬红线：
+      </p>
+
+      <div class="rules-grid">
+        <article class="rule-card">
+          <span class="rule-idx">RULE 01</span>
+          <h3>原始素材目录只读</h3>
+          <p><code>raw/</code> 与隐藏配置（<code>.git/</code>、<code>.env</code>、<code>ark.toml</code>）由路径守卫硬拒写，防止原始附件损坏。</p>
+        </article>
+        <article class="rule-card">
+          <span class="rule-idx">RULE 02</span>
+          <h3>一次意图一个快照</h3>
+          <p>一轮改稿或一次园丁整理合并成 1 个带来源标签的 Git 提交，<code>git revert</code> 一键撤回且不改写历史。</p>
+        </article>
+        <article class="rule-card">
+          <span class="rule-idx">RULE 03</span>
+          <h3>删文件与外发必审</h3>
+          <p>删重复笔记必须人勾选；发邮件等 Vault 外部动作在回环内硬暂停等待点击批准，拒绝结果如实回填模型。</p>
+        </article>
+        <article class="rule-card">
+          <span class="rule-idx">RULE 04</span>
+          <h3>Token 与预算双封顶</h3>
+          <p>单次会话与每日 Token 双上限；上下文超出 2k/4k 预算时先截记忆再截断点，并显式声明截断情况。</p>
+        </article>
+        <article class="rule-card">
+          <span class="rule-idx">RULE 05</span>
+          <h3>凭据只写进 .env</h3>
+          <p>API Key 与 <code>ARK_TOKEN</code> 只放本地 <code>.env</code>，绝不写进配置、笔记正文或运行日志。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Chapter 4: Dual-Track Install -->
+    <section id="install" class="chapter">
+      <div class="sec-kicker">04 · 双轨接入方式（场景 5）</div>
+      <h2>自己按 5 步装，或者直接把安装协议丢给你的 Agent 帮你装。</h2>
+      <p class="chapter-lede">
+        前提只需 Python 3.11+、Git、你的本地 Obsidian 文件夹和一个模型 API Key（如 DeepSeek）。不想折腾命令行，直接切到右侧「让 Agent 自动装」轨道复制提示词即可。
+      </p>
+
+      <div class="install-card">
+        <div class="install-bar">
+          <div class="seg-group" id="installModeTabs" role="tablist" aria-label="选择安装方式">
+            <button class="seg" type="button" role="tab" aria-selected="true" data-inst="human">👤 我是人类，手动 5 步安装</button>
+            <button class="seg" type="button" role="tab" aria-selected="false" data-inst="agent">🤖 懒得折腾，喂给 Agent 自动帮我装</button>
+          </div>
+          <span class="pill ok">支持 Windows / macOS / Linux</span>
+        </div>
+        <div class="install-body" id="installBody"></div>
+      </div>
+    </section>
+
+    <!-- Chapter 5: Honest Scope & Final CTA -->
+    <section class="chapter" style="padding-bottom:28px">
+      <div class="sec-kicker">05 · 坦诚边界与下一步</div>
+      <h2>它适合谁，以及它明确不做什么。</h2>
+      <div class="scope-grid">
+        <div class="scope-card">
+          <h3>✓ 最适合你的情况</h3>
+          <ul>
+            <li>已有自己的 Obsidian 笔记库，坚持文件留在本地、不想被云端数据库绑定；</li>
+            <li>日常同时使用 Obsidian、Claude Code / DSH / Codex 或手机 QQ 收集资料；</li>
+            <li>希望 AI 深度参与改稿与整理，但要求每一步有词级 Diff 和一键可回滚兜底。</li>
+          </ul>
+        </div>
+        <div class="scope-card">
+          <h3>✕ 明确不做的事情</h3>
+          <ul>
+            <li>不做多人协同编辑、不做云端账号体系，专心把单人本地工作台打磨到极致；</li>
+            <li>Obsidian 移动端插件暂不适配——出门收集用手机 QQ，回电脑再深度整理；</li>
+            <li>不把状态锁进不透明的远程数据库，所有记忆、批注与历史快照均透明落在本地文件里。</li>
           </ul>
         </div>
       </div>
-    </section>
 
-    <!-- Chapter 4: 5-Step Quickstart -->
-    <section id="quickstart" class="chapter">
-      <div class="sec-kicker">04 · 本地跑起来</div>
-      <h2>依赖就绪后，5 步接入你的现有 Obsidian 库。</h2>
-      <p class="chapter-lede">
-        前置只需 Python 3.11+、Git 和你原本就在用的 Obsidian 文件夹。不想装插件也能只跑前 3 步，直接当纯本地 MCP 知识服务给 Claude Code 或 DSH 调用。
-      </p>
-
-      <div class="steps-grid" id="stepTabs" role="tablist"></div>
-      <div class="term-box">
-        <pre id="stepCode"></pre>
-        <button class="copy-btn" id="copyCmdBtn" type="button">复制命令</button>
-      </div>
-    </section>
-
-    <!-- Side-by-Side Comparison Callout -->
-    <section class="compare-banner" aria-label="两种展示形态对比">
-      <div>
-        <h3>正在对比两种体验形态：当前是「产品概念页」</h3>
-        <p>
-          本页以叙事节奏分章节内嵌轻量交互微缩舞台；如果你想在一个全屏双区面板里同时操作完整 Markdown 真源、Collect 三栏收件箱、V7 任务周/月/年工作台与右侧四页边栏，可以一键切过去对比手感。
-        </p>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="btn btn-primary" href="/projects/ark-workbench/demo/">切换到「完整双区工作台原型」 →</a>
-        <a class="btn" href="/projects/ark-workbench">回到工程深读总览</a>
+      <div class="final-cta">
+        <div>
+          <h3>文字看到这里就够了，直接上手点 30 秒试试手感</h3>
+          <p>
+            完整工作台 Demo 在浏览器里还原了左栏 Markdown 笔记、划词批注浮条、词级双栏 Diff 弹窗、知识园丁勾选删重与右栏可拉伸 8 个面板，免登录零依赖。
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-primary" href="/projects/ark-workbench/demo">⚡ 打开完整工作台 Demo →</a>
+          <a class="btn" href="/projects/ark-workbench">阅读工程深读总览</a>
+          <a class="btn" href="/diagrams/ark-architecture.html" target="_blank" rel="noopener noreferrer">全渠道架构图 ↗</a>
+        </div>
       </div>
     </section>
   </main>
+
+  <!-- Lightbox Modal for Real Screenshots -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="放大查看实机截图">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <strong id="lbTitle">Obsidian 实机截图</strong>
+        <button class="btn btn-sm" id="lbClose" type="button">关闭 (Esc)</button>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img id="lbImg" src="" alt="">
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -852,449 +1119,458 @@
       }
 
       /* ── Theme Toggle ── */
-      var themeBtn = document.getElementById('themeToggle')
-      themeBtn.addEventListener('click', function () {
+      document.getElementById('themeToggle').addEventListener('click', function () {
         var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'
         document.documentElement.setAttribute('data-theme', cur)
         try { localStorage.setItem('ark-product-theme', cur) } catch (_) {}
       })
 
-      /* ── Hero 3-Scene Interactive Stage ── */
-      var sceneState = {
-        active: 'collect',
-        staleConflict: false,
-        noteReverted: false,
-        mailDecision: 'pending'
-      }
-
-      function renderScene() {
-        var box = document.getElementById('sceneBody')
-        if (sceneState.active === 'collect') {
-          box.innerHTML =
-            '<div class="stage-pane">' +
-              '<div class="pane-kicker"><span>Vault 真源 · <code>Ark 工作区/collect/2026-11-bili-agent.md</code></span><span class="pill ok">ark(astrbot) 单快照已落盘</span></div>' +
-              '<div class="md-box"><span class="md-fm">---\nsource: https://www.bilibili.com/video/BV1xx411c7mD\nchannel: astrbot-qq\nstatus: success\ntags: [agent, context, 采集]\n---</span>\n# 长上下文不是银弹：两层预算怎么切\n\n<span class="md-add">+ 核心结论：常驻层只装已确认偏好与当前话题断点（≤2k tok），其余一律走按需检索。</span>\n+ 原文时间锚点：[04:18] 为什么推测记忆混进系统提示词会造成跨会话污染\n+ 关联笔记：<span class="md-link">[[笔记/上下文分层设计]]</span> · <span class="md-link">[[ark/threads/ark-v2-design]]</span></div>' +
-            '</div>' +
-            '<div class="stage-pane">' +
-              '<div class="pane-kicker"><span>触发入口 · 手机 QQ 私聊（经 AstrBot）</span><span class="pill ok">已完成实机验收</span></div>' +
-              '<div class="event-list">' +
-                '<div class="event-card"><div class="event-head"><b>你（手机 QQ）</b><span>18:42</span></div>把这个视频收进库里，晚上回电脑看：<code>bilibili.com/video/BV1xx411c7mD</code></div>' +
-                '<div class="event-card"><div class="event-head"><b>Ark Core · MCP 调用链</b><span>840ms</span></div><code>collect_submit</code> → 子进程 <code>ark-bili</code> 拉取 CC 字幕（不直接写盘）→ Core 校验路径守卫 → 写入 Markdown 并生成提交 <code>7c21e09</code>。</div>' +
-                '<div class="event-card"><div class="event-head"><b>QQ 回复</b><span>18:42</span></div>已入库《长上下文不是银弹》，自动挂上 2 条双链，回电脑打开 Obsidian 或 Claude Code 即可直接引用。</div>' +
-              '</div>' +
-            '</div>'
-        } else if (sceneState.active === 'resume') {
-          var conflictHtml = sceneState.staleConflict
-            ? '<span class="md-add">! 检测到过期 base_rev=8f3a1c（当前已推进至 9d41b02）：\n  未覆盖主文件！冲突更新已安全旁路至 ark/threads/.pending/claude-code-1905.md 待合并。</span>'
-            : '<span class="md-add">+ 下一步：把 R3 干扰项判据从 1-5 分改成 0/1/unknown 二元检查（updated_by: claude-code, rev: 9d41b02）</span>'
-          box.innerHTML =
-            '<div class="stage-pane">' +
-              '<div class="pane-kicker"><span>话题断点 · <code>ark/threads/ark-v2-design.md</code></span><span class="pill accent">2k 常驻层装配</span></div>' +
-              '<div class="md-box"><span class="md-fm">---\nthread: ark-v2-design\nstatus: active\nrev: ' + (sceneState.staleConflict ? '9d41b02（主线未受破坏）' : '9d41b02') + '\n---</span>\n## 当前假设\n单进程同时暴露 /mcp 与 /v1，外部宿主与自带 Agent 共用同一套工具契约。\n\n## 未决问题\n多宿主并发保存同一条线程时，如何避免后写静默覆盖先写？\n\n' + conflictHtml + '</div>' +
-            '</div>' +
-            '<div class="stage-pane">' +
-              '<div class="pane-kicker"><span>跨宿主切换 · Obsidian → Claude Code 2.1.304</span><span class="pill ok">四步实机通过</span></div>' +
-              '<div class="event-list">' +
-                '<div class="event-card"><div class="event-head"><b>1. Claude Code 启动时调用 <code>resume()</code></b><span>38ms</span></div>无需重述前情，自动装入已确认偏好 + <code>ark-v2-design</code> 断点 + 今日到期任务（合计 640 / 2000 tok）。</div>' +
-                '<div class="event-card"><div class="event-head"><b>2. 乐观锁 <code>base_rev</code> 并发验证</b><span>可交互切换</span></div>' +
-                  '<p style="margin:0 0 10px;color:var(--muted)">试一下当两个宿主拿着旧版本号同时保存时会发生什么：</p>' +
-                  '<button class="btn btn-sm ' + (sceneState.staleConflict ? 'btn-soft' : 'btn-primary') + '" id="toggleConflictBtn" type="button">' +
-                    (sceneState.staleConflict ? '✓ 已触发 .pending 旁路保护（点击恢复正常推进）' : '模拟携带过期 base_rev 保存线程') +
-                  '</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>'
-          document.getElementById('toggleConflictBtn').onclick = function () {
-            sceneState.staleConflict = !sceneState.staleConflict
-            renderScene()
-          }
-        } else {
-          var reverted = sceneState.noteReverted
-          var mail = sceneState.mailDecision
-          box.innerHTML =
-            '<div class="stage-pane">' +
-              '<div class="pane-kicker"><span>Vault 内写入免弹窗 · <code>笔记/三体.md</code></span><span class="pill ' + (reverted ? 'warn' : 'ok') + '">' + (reverted ? '已 git revert 复原' : 'commit a41c90e · 可一键撤销') + '</span></div>' +
-              '<div class="md-box"><span class="md-fm">---\ntitle: 三体阅读札记\ntags: ' + (reverted ? '[科幻]' : '[科幻, 黑暗森林, 博弈论]') + '\n---</span>\n猜疑链成立的前提，不是恶意，而是光速限制下的沟通延迟。\n' +
-              (reverted ? '\n（已通过 git revert 精确退回整理前版本，历史提交完整保留不改写）' : '\n<span class="md-add">+ 关联双链：[[笔记/有限博弈与威慑纪元]]（由 organize 自动补齐，0 次弹窗打断）</span>') +
-              '</div>' +
-              '<div style="display:flex;gap:8px">' +
-                '<button class="btn btn-sm" id="revertDemoBtn" type="button">' + (reverted ? '↻ 重新执行免审批整理' : '↶ 一键撤销此次整理（git revert）') + '</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="stage-pane">' +
-              '<div class="pane-kicker"><span>Vault 外不可逆动作 · <code>ark.pending_action</code></span><span class="pill warn">必须人工拍板</span></div>' +
-              '<div class="event-list">' +
-                '<div class="event-card confirm">' +
-                  '<div class="event-head"><b>拦截工具：<code>mcp__agentmail__send_email</code></b><span>状态：' + (mail === 'pending' ? '暂停等待确认' : mail === 'approved' ? '已批准发送' : '已拒绝并回填模型') + '</span></div>' +
-                  '<div style="margin-bottom:10px">收件人：<code>team@example.com</code> · 主题：《本周采集与阅读纪要》<br><span style="color:var(--muted);font-size:12px">邮件发出后 Git 无法撤回，因此回环在此硬暂停。</span></div>' +
-                  '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-                    '<button class="btn btn-sm btn-primary" id="approveMailBtn" type="button"' + (mail !== 'pending' ? ' disabled' : '') + '>批准发送</button>' +
-                    '<button class="btn btn-sm" id="rejectMailBtn" type="button"' + (mail !== 'pending' ? ' disabled' : '') + '>拒绝（回填给模型）</button>' +
-                    (mail !== 'pending' ? '<button class="btn btn-sm" id="resetMailBtn" type="button">重置确认卡</button>' : '') +
-                  '</div>' +
-                '</div>' +
-                (mail !== 'pending'
-                  ? '<div class="event-card">' + (mail === 'approved'
-                      ? '✓ 用户已批准，外发执行完成，结果由外部邮件系统记录。'
-                      : '✕ 用户已拒绝：未产生任何外部副作用，并将 <code>rejected_by_user</code> 作为工具结果回填给模型优雅收尾。') + '</div>'
-                  : '') +
-              '</div>' +
-            '</div>'
-          document.getElementById('revertDemoBtn').onclick = function () {
-            sceneState.noteReverted = !sceneState.noteReverted
-            renderScene()
-          }
-          var ap = document.getElementById('approveMailBtn')
-          var rj = document.getElementById('rejectMailBtn')
-          var rs = document.getElementById('resetMailBtn')
-          if (ap) ap.onclick = function () { sceneState.mailDecision = 'approved'; renderScene() }
-          if (rj) rj.onclick = function () { sceneState.mailDecision = 'rejected'; renderScene() }
-          if (rs) rs.onclick = function () { sceneState.mailDecision = 'pending'; renderScene() }
-        }
-      }
-
-      Array.prototype.forEach.call(document.querySelectorAll('[data-scene]'), function (btn) {
-        btn.addEventListener('click', function () {
-          sceneState.active = btn.getAttribute('data-scene')
-          Array.prototype.forEach.call(document.querySelectorAll('[data-scene]'), function (b) {
-            b.setAttribute('aria-selected', String(b === btn))
-          })
-          renderScene()
-        })
-      })
-      renderScene()
-
-      /* ── Chapter 1: Multi-Host Selector ── */
-      var HOSTS = [
+      /* ── Real Obsidian Screenshot Gallery ── */
+      var SHOTS = [
         {
-          id: 'obsidian',
-          name: 'Obsidian 面板',
-          proto: '/v1 SSE + /mcp',
-          grade: 'ok',
-          gradeText: '已完成实机验收',
-          summary: '2026-11-16 完成 8 步人工实机验收：对话、历史快照 diff 与一键撤销、记忆确认/降级、设置页四面板直连同一套 Core 工具。',
-          snippet: '端点：http://127.0.0.1:8650/v1 & /mcp\n鉴权：Authorization: Bearer <ARK_TOKEN>\n快照粒度：整轮对话合并为 1 条 ark(ark-agent) Git 提交',
-          resTok: 720,
-          odTok: 1850
+          id: 'annotations',
+          kicker: '01 · 批注共笔',
+          title: '划词批注与侧边改稿',
+          sub: '行内下划线 + 右栏攒批改稿',
+          img: '/projects/ark-workbench/product/screenshots/annotations.webp',
+          alt: 'Obsidian 实机截图：左栏笔记正文含彩色批注下划线与右键浮条，右栏展示 Ark 批注面板',
+          heading: '像请了一位随时待命的文字编辑',
+          desc: '读自己写的文章或采集来的资料时，随手划选段落留批注（改文案、查证、一键删减）。攒够几条后点「一键交给 Agent 改稿」，不用把整篇贴进聊天框。',
+          points: [
+            '<strong>左侧原文定位：</strong>彩色波浪下划线直接挂在原文上，选中文字即时弹出快捷动作条。',
+            '<strong>右侧批注清单：</strong>区分未解决 / 已解决，支持「+ 整页」与跳转原文位置。',
+            '<strong>原子级同步：</strong>Agent 改完正文后自动把对应批注标为已解决，并允许整笔撤销。'
+          ]
         },
         {
-          id: 'claude',
-          name: 'Claude Code',
-          proto: 'stdio ⇄ /mcp',
-          grade: 'ok',
-          gradeText: '已完成实机验收',
-          summary: 'Claude Code 2.1.304 + Opus 5.5 实机四步验收通过（提问、带路径引用、写笔记、一键撤销），与桌面面板零时差读写同一份笔记。',
-          snippet: '// .mcp.json\n{\n  "ark-core": {\n    "command": "npx",\n    "args": ["mcp-remote", "http://127.0.0.1:8650/mcp", "--header", "Authorization: Bearer ${ARK_TOKEN}"]\n  }\n}',
-          resTok: 640,
-          odTok: 2100
+          id: 'history',
+          kicker: '02 · 词级 Diff',
+          title: '红绿词级对比与单快照撤销',
+          sub: '不满意点一下全盘恢复',
+          img: '/projects/ark-workbench/product/screenshots/history-diff.webp',
+          alt: 'Obsidian 实机截图：历史面板展示单轮改稿的 Git 快照与中英文词级红绿双栏 Diff',
+          heading: '放手让 AI 改稿的底气：看得清、撤得回',
+          desc: 'Vault 里的所有改稿和整理动作不再弹一次次权限弹窗，而是整轮合并为一条带来源标记的 Git 快照。',
+          points: [
+            '<strong>中英文词级 Diff：</strong>一眼看出究竟删了哪几个字、改了哪一句，而不是整段标红。',
+            '<strong>按意图聚合：</strong>「按批注改稿」整轮只占 1 条提交，历史面板干净不碎。',
+            '<strong>正反同步撤销：</strong>撤销改稿时不仅正文还原，批注状态也同步恢复为未解决。'
+          ]
         },
         {
-          id: 'dsh',
-          name: 'DSH',
-          proto: 'Streamable HTTP /mcp',
-          grade: 'ok',
-          gradeText: '已完成实机验收',
-          summary: 'DeepSeek Harness 0.1.0-rc.7 经 Cordis 配置直连 /mcp，实机跑通检索、引用、补双链与回滚闭环。',
-          snippet: '# Cordis MCP 配置\nserver: ark-core\ntransport: streamable_http\nurl: http://127.0.0.1:8650/mcp',
-          resTok: 610,
-          odTok: 1620
+          id: 'gardener',
+          kicker: '03 · 知识园丁',
+          title: '碎片整理与勾选删重',
+          sub: '全库规划 + 零断链删除',
+          img: '/projects/ark-workbench/product/screenshots/gardener.webp',
+          alt: 'Obsidian 实机截图：知识园丁面板展示全库规划聚类、整理作业与安全删除建议',
+          heading: '百篇吃灰笔记，后台慢慢长成体系',
+          desc: '支持目录、标签、全库智能规划三种触发入口。先轻扫元数据列聚类让你勾掉不合意的部分，再由后台异步队列生成成熟笔记。',
+          points: [
+            '<strong>先规划后执行：</strong>看清每簇包含哪些笔记、合并方向是什么，再点「确认并开始整理」。',
+            '<strong>删重永远人工勾选：</strong>所有删除建议默认全不勾选，AI 无权擅自删除任何文件。',
+            '<strong>自动重写反向链接：</strong>勾选删除重复件后，全库旧双链自动迁移到新成熟笔记。'
+          ]
         },
         {
-          id: 'qq',
-          name: '手机 QQ · AstrBot',
-          proto: 'streamable_http /mcp',
-          grade: 'ok',
-          gradeText: '已完成实机验收',
-          summary: 'AstrBot 直连 Core 的 /mcp，人格提示词由共用 SKILL.md 拼接生成；已完成手机 QQ 私聊共享 Collect 采集与 Tasks 任务管理实机验收。',
-          snippet: '连接：AstrBot → streamable_http → /mcp\n共享能力：collect_submit / tasks_today / tasks_create_task / recall\n无需在机器人侧另起任何子进程',
-          resTok: 580,
-          odTok: 1240
+          id: 'collect-tasks',
+          kicker: '04 · 采集与任务',
+          title: '跨端采集箱与任务看板',
+          sub: '全部落回普通 Markdown',
+          img: '/projects/ark-workbench/product/screenshots/collect.webp',
+          altImg: '/projects/ark-workbench/product/screenshots/tasks.webp',
+          alt: 'Obsidian 实机截图：Ark 采集三栏收件箱与任务看板视图',
+          heading: '收件箱和待办看板，关掉插件也照样能读',
+          desc: '在手机 QQ 或插件顶部贴入 B 站/公众号链接，自动提取字幕或正文存成干净 Markdown；任务看板、标签过滤与年度回顾全由文件现算，不建私有库。',
+          points: [
+            '<strong>三栏自适应布局：</strong>侧栏拉宽后自动展开分类筛选、条目列表与摘要预览三栏。',
+            '<strong>一键挂到聊天：</strong>任何一条采集摘要或待办任务点一下就能当上下文拖进对话。',
+            '<strong>独立日期与复盘：</strong>任务支持逾期/今日高亮，手动生成周/月/年报也受快照保护。'
+          ]
         },
         {
-          id: 'mail',
-          name: '邮件 · AgentMail',
-          proto: '出站 MCP 扩展',
-          grade: 'warn',
-          gradeText: '标准 MCP 协议扩展接入',
-          summary: '按「优先复用现成 IMAP/SMTP MCP server」原则接入腾讯 AgentMail 方向：收信仅作只读素材，发信触发五条硬约束第 3 条事前确认（尚未跑真机验收，如实分级）。',
-          snippet: '入站：只读采集，不直接写 Vault\n出站：不在 auto_approve 名单 → 强制暂停推 ark.pending_action 确认卡',
-          resTok: 640,
-          odTok: 980
+          id: 'memory',
+          kicker: '05 · 可信记忆',
+          title: '推测与已确认硬隔离',
+          sub: '拒绝模型幻觉污染偏好',
+          img: '/projects/ark-workbench/product/screenshots/memory.webp',
+          alt: 'Obsidian 实机截图：记忆面板将模型推断条目明确标为黄色未确认状态',
+          heading: '分清「模型猜的」和「你亲口认的」',
+          desc: '对话中模型抽取的任何判断只能先落为黄标的「推断（未确认）」条目，并附带当时原话引用与话题来源；只有你点头确认才会进入常驻记忆层。',
+          points: [
+            '<strong>不乱进常驻层：</strong>未确认条目绝不会悄悄塞进下一次对话的系统上下文。',
+            '<strong>每条带证据来源：</strong>明明白白写着摘自哪句话、哪个会话线程。',
+            '<strong>按通道一键降级：</strong>发现某端误确认了一批记忆，可直接按来源通道整批退回待审。'
+          ]
         }
       ]
-      var activeHost = HOSTS[0]
+      var activeShotId = 'annotations'
+      var subView = 'collect'
 
-      function renderHosts() {
-        var grid = document.getElementById('hostGrid')
-        grid.innerHTML = HOSTS.map(function (h) {
+      function openLightbox(src, title) {
+        document.getElementById('lbImg').src = src
+        document.getElementById('lbImg').alt = title
+        document.getElementById('lbTitle').textContent = title
+        document.getElementById('lightbox').classList.add('open')
+      }
+      function closeLightbox() {
+        document.getElementById('lightbox').classList.remove('open')
+      }
+      document.getElementById('lbClose').onclick = closeLightbox
+      document.getElementById('lightbox').onclick = function (e) {
+        if (e.target === this) closeLightbox()
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeLightbox()
+      })
+
+      function renderGallery() {
+        var tabs = document.getElementById('shotTabs')
+        tabs.innerHTML = SHOTS.map(function (s) {
           return (
-            '<button class="host-btn" type="button" data-host="' + h.id + '" aria-pressed="' + (h.id === activeHost.id) + '">' +
-              '<span class="pill ' + h.grade + '" style="width:fit-content"><span class="dot"></span>' + esc(h.gradeText) + '</span>' +
-              '<span class="host-name">' + esc(h.name) + '</span>' +
-              '<span class="host-proto">' + esc(h.proto) + '</span>' +
+            '<button class="shot-tab" role="tab" type="button" data-shot="' + s.id + '" aria-selected="' + (s.id === activeShotId) + '">' +
+              '<span class="shot-kicker">' + esc(s.kicker) + '</span>' +
+              '<span class="shot-title">' + esc(s.title) + '</span>' +
+              '<span class="shot-sub">' + esc(s.sub) + '</span>' +
             '</button>'
           )
         }).join('')
 
-        var ins = document.getElementById('hostInspector')
-        var resPct = Math.round((activeHost.resTok / 2000) * 100)
-        var odPct = Math.round((activeHost.odTok / 4000) * 100)
-        ins.innerHTML =
-          '<div style="display:flex;flex-direction:column;gap:10px">' +
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-              '<b style="font-size:16px">' + esc(activeHost.name) + '</b>' +
-              '<span class="pill ' + activeHost.grade + '">' + esc(activeHost.gradeText) + '</span>' +
+        var cur = SHOTS.find(function (s) { return s.id === activeShotId }) || SHOTS[0]
+        var curSrc = cur.id === 'collect-tasks' && subView === 'tasks' ? cur.altImg : cur.img
+        var curTitle = cur.id === 'collect-tasks'
+          ? (subView === 'tasks' ? 'Obsidian 实机 · 任务看板与日期面板' : 'Obsidian 实机 · 跨端采集三栏收件箱')
+          : 'Obsidian 实机 · ' + cur.title
+
+        var subControls = cur.id === 'collect-tasks'
+          ? '<div class="seg-group">' +
+              '<button class="seg" type="button" data-sub="collect" aria-selected="' + (subView === 'collect') + '">采集箱截图</button>' +
+              '<button class="seg" type="button" data-sub="tasks" aria-selected="' + (subView === 'tasks') + '">任务看板截图</button>' +
+            '</div>'
+          : '<span>Obsidian 实际运行画面（已脱敏测试库 <code>accept-vault</code>）</span>'
+
+        document.getElementById('shotBody').innerHTML =
+          '<div class="shot-stage">' +
+            '<div class="shot-frame" id="shotFrame" tabindex="0" role="button" aria-label="点击放大查看实机截图">' +
+              '<img src="' + curSrc + '" alt="' + esc(cur.alt) + '">' +
+              '<span class="shot-zoom-badge">🔍 点击放大原图</span>' +
             '</div>' +
-            '<p style="margin:0;color:var(--muted);font-size:14px">' + esc(activeHost.summary) + '</p>' +
-            '<pre class="md-box" style="margin:0;flex:none">' + esc(activeHost.snippet) + '</pre>' +
+            '<div class="shot-subtoggle">' + subControls + '<span>1600×855 高清实机截图</span></div>' +
           '</div>' +
-          '<div class="budget-meter">' +
-            '<div style="font-size:13px;font-weight:650">双层上下文预算（不靠塞满大窗口）</div>' +
-            '<div>' +
-              '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>常驻层（已确认偏好 + Live State + 插件今日到期）</span><span class="mono">' + activeHost.resTok + ' / 2000 tok</span></div>' +
-              '<div class="bar-track"><div class="bar-fill ok" style="width:' + resPct + '%"></div></div>' +
-            '</div>' +
-            '<div>' +
-              '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>按需层（记忆与 Vault 笔记各半，用不满互让）</span><span class="mono">' + activeHost.odTok + ' / 4000 tok</span></div>' +
-              '<div class="bar-track"><div class="bar-fill" style="width:' + odPct + '%"></div></div>' +
-            '</div>' +
-            '<div style="font-size:12px;color:var(--faint)">超出预算时先截记忆、再截断点，并在返回体的 <code>truncated</code> 字段显式声明，绝不静默丢上下文。</div>' +
+          '<div class="shot-aside">' +
+            '<span class="pill accent" style="width:fit-content">' + esc(cur.kicker) + '</span>' +
+            '<h3>' + esc(cur.heading) + '</h3>' +
+            '<p>' + esc(cur.desc) + '</p>' +
+            '<ul class="point-list">' +
+              cur.points.map(function (p) { return '<li>' + p + '</li>' }).join('') +
+            '</ul>' +
           '</div>'
 
-        Array.prototype.forEach.call(grid.querySelectorAll('[data-host]'), function (b) {
+        Array.prototype.forEach.call(tabs.querySelectorAll('[data-shot]'), function (b) {
+          b.onclick = function () { activeShotId = b.getAttribute('data-shot'); renderGallery() }
+        })
+        Array.prototype.forEach.call(document.querySelectorAll('[data-sub]'), function (b) {
+          b.onclick = function () { subView = b.getAttribute('data-sub'); renderGallery() }
+        })
+        var frame = document.getElementById('shotFrame')
+        frame.onclick = function () { openLightbox(curSrc, curTitle) }
+        frame.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(curSrc, curTitle) } }
+      }
+      renderGallery()
+
+      /* ── Scenario 1: Annotations 4-Step Interactive Walkthrough ── */
+      var s1Step = 0
+      var S1_STEPS = [
+        { label: '1. 划词留批注', commit: '工作区暂存（0 条垃圾 commit）', badge: '2 条待改批注' },
+        { label: '2. 一键交给 Agent 改稿', commit: 'commit 6b2d10a · ark(ark-agent)', badge: '正文与批注同步更新' },
+        { label: '3. 词级红绿 Diff 核对', commit: 'commit 6b2d10a · 仅改 2 处', badge: '中英文逐词高亮' },
+        { label: '4. 一键同步撤销', commit: 'revert 94f02c1 · 历史完整保留', badge: '正文与批注同时复原' }
+      ]
+      function renderS1() {
+        var tabs = document.getElementById('s1Tabs')
+        tabs.innerHTML = S1_STEPS.map(function (st, idx) {
+          return '<button class="spill" type="button" role="tab" aria-selected="' + (idx === s1Step) + '" data-s1="' + idx + '">' + esc(st.label) + '</button>'
+        }).join('')
+
+        var demo = document.getElementById('s1Demo')
+        var meta = S1_STEPS[s1Step]
+        var body = ''
+        if (s1Step === 0 || s1Step === 3) {
+          body =
+            '<div class="md-sheet">' +
+              '<div style="font-weight:700;margin-bottom:6px">## 怎么用 AGENTS.md</div>' +
+              '<p style="margin:0 0 8px">- <span class="ul-amber"><b>Coding Agent / 本地 CLI</b>：把四段英文提示词合并成一块，放进项目根目录的 AGENTS.md。这是仓库级的，只对当前项目生效。</span></p>' +
+              '<p style="margin:0">- <span class="ul-blue">把这两条看成「不该为了看起来稳妥，就动不动停下来等用户确认」的实质授权。</span></p>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:6px">' +
+              '<div class="gardener-item"><span class="pill warn">未解决 · 改文案</span><div><div style="font-weight:600">写得更精简一点，去掉冗余铺垫</div><div style="color:var(--faint);font-size:11.5px">锚点：Coding Agent / 本地 CLI</div></div></div>' +
+              '<div class="gardener-item"><span class="pill accent">未解决 · 怎么用</span><div><div style="font-weight:600">改为第一人称经验语气，减少说教感</div><div style="color:var(--faint);font-size:11.5px">锚点：不该为了看起来稳妥...</div></div></div>' +
+            '</div>'
+        } else if (s1Step === 1) {
+          body =
+            '<div class="md-sheet">' +
+              '<div style="font-weight:700;margin-bottom:6px">## 怎么用 AGENTS.md <span class="pill ok">已按批注改稿</span></div>' +
+              '<p style="margin:0 0 8px">- <b>Coding Agent / 本地 CLI</b>：四段合并放进项目根目录的 <code>AGENTS.md</code>（项目级生效；全局放主目录）。</p>' +
+              '<p style="margin:0">- 可逆操作直接推进，不要动不动停下来问我是否继续。</p>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:6px">' +
+              '<div class="gardener-item"><span class="pill ok">已解决</span><div><b>已合并冗余铺垫并补出项目级/全局分工</b></div></div>' +
+              '<div class="gardener-item"><span class="pill ok">已解决</span><div><b>已改写为直接的行动约束语气</b></div></div>' +
+            '</div>'
+        } else {
+          body =
+            '<div class="diff-pair">' +
+              '<div class="diff-col"><div style="font-size:11px;color:var(--faint);margin-bottom:4px">修改前</div>- <b>Coding Agent / 本地 CLI</b>：<span class="diff-del">把四段英文提示词合并成一块，放进项目根目录的 AGENTS.md。这是仓库级的，只对当前项目生效。</span></div>' +
+              '<div class="diff-col"><div style="font-size:11px;color:var(--faint);margin-bottom:4px">修改后（词级高亮）</div>- <b>Coding Agent / 本地 CLI</b>：<span class="diff-add">四段合并放进项目根目录的 AGENTS.md（项目级生效；全局放主目录）。</span></div>' +
+            '</div>' +
+            '<div class="md-sheet" style="font-size:12.5px;color:var(--muted)">同一快照里不仅记录了 Markdown 正文变更，也绑定了 2 条批注从未解决 → 已解决的转换；点第 4 步可整笔退回。</div>'
+        }
+
+        demo.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<span class="mono" style="font-size:12px;color:var(--muted)">' + esc(meta.commit) + '</span>' +
+            '<span class="pill ' + (s1Step === 1 || s1Step === 2 ? 'ok' : s1Step === 3 ? 'warn' : 'accent') + '">' + esc(meta.badge) + '</span>' +
+          '</div>' +
+          body
+
+        Array.prototype.forEach.call(tabs.querySelectorAll('[data-s1]'), function (b) {
+          b.onclick = function () { s1Step = Number(b.getAttribute('data-s1')); renderS1() }
+        })
+      }
+      renderS1()
+
+      /* ── Scenario 2: Gardener Safety Delete Interactive Simulator ── */
+      var gState = {
+        checked: { 'dup-1': false, 'dup-2': false },
+        deleted: false
+      }
+      function renderS2() {
+        var demo = document.getElementById('s2Demo')
+        var checkedCount = Object.keys(gState.checked).filter(function (k) { return gState.checked[k] }).length
+
+        if (gState.deleted) {
+          demo.innerHTML =
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+              '<span class="pill ok">已生成单快照 commit e2c480b · 零断链</span>' +
+              '<button class="btn btn-sm" id="gResetBtn" type="button">↶ 撤销并重置演示</button>' +
+            '</div>' +
+            '<div class="md-sheet">' +
+              '<strong>已删除你勾选的 ' + checkedCount + ' 篇重复草稿</strong>，全库指向被删笔记的引用已自动改写为：<br>' +
+              '<code style="color:var(--ok)">[[整理/缓存按内容哈希失效-成熟笔记]]</code><br>' +
+              '<span style="color:var(--muted);font-size:12.5px">未勾选的条目完整保留，AI 没有任何越权删除机会。</span>' +
+            '</div>'
+          document.getElementById('gResetBtn').onclick = function () {
+            gState = { checked: { 'dup-1': false, 'dup-2': false }, deleted: false }
+            renderS2()
+          }
+          return
+        }
+
+        demo.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<strong style="font-size:13.5px">整理产出：已生成 <code>整理/缓存按内容哈希失效.md</code></strong>' +
+            '<span class="pill warn">删除建议默认全不勾选</span>' +
+          '</div>' +
+          '<div class="gardener-item">' +
+            '<input type="checkbox" id="chkDup1"' + (gState.checked['dup-1'] ? ' checked' : '') + '>' +
+            '<label for="chkDup1" style="cursor:pointer"><b>笔记/缓存失效-重复草稿.md</b><br><span style="color:var(--muted)">理由：与新生成的成熟笔记内容 94% 重叠 · 2 条反向链接将自动改指向成熟笔记</span></label>' +
+          '</div>' +
+          '<div class="gardener-item">' +
+            '<input type="checkbox" id="chkDup2"' + (gState.checked['dup-2'] ? ' checked' : '') + '>' +
+            '<label for="chkDup2" style="cursor:pointer"><b>笔记/临时记录-缓存问题.md</b><br><span style="color:var(--muted)">理由：要点已全部并入成熟笔记来源引用 · 1 条反向链接将自动迁移</span></label>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px">' +
+            '<span style="font-size:12px;color:var(--faint)">未勾选任何笔记前，删除按钮保持锁定</span>' +
+            '<button class="btn btn-sm btn-danger-soft" id="gExecDelBtn" type="button"' + (checkedCount === 0 ? ' disabled' : '') + '>执行删除（已勾选 ' + checkedCount + ' 篇）</button>' +
+          '</div>'
+
+        document.getElementById('chkDup1').onchange = function (e) { gState.checked['dup-1'] = e.target.checked; renderS2() }
+        document.getElementById('chkDup2').onchange = function (e) { gState.checked['dup-2'] = e.target.checked; renderS2() }
+        var delBtn = document.getElementById('gExecDelBtn')
+        if (delBtn) delBtn.onclick = function () { if (checkedCount > 0) { gState.deleted = true; renderS2() } }
+      }
+      renderS2()
+
+      /* ── Scenario 3: Collect & Markdown Tasks ── */
+      var s3Mode = 'collect'
+      function renderS3() {
+        var explain = document.getElementById('s3Explain')
+        var demo = document.getElementById('s3Demo')
+        if (s3Mode === 'collect') {
+          explain.innerHTML =
+            '<p>出门刷到好文章或长视频，不用回电脑再翻收藏夹——在手机 QQ 私聊发给机器人，或在 Obsidian 采集框粘进链接：</p>' +
+            '<ul class="point-list">' +
+              '<li><strong>自动取字幕与正文：</strong>B 站优先读 CC/AI 字幕，无字幕支持一键转本地语音转写；公众号与网页直接清洗成纯净 Markdown。</li>' +
+              '<li><strong>独立分类与卡片预览：</strong>入库笔记按你设定的模板生成摘要并自动双链到已有主题，随时可「挂到聊天」继续追问。</li>' +
+              '<li><strong>失败透明不丢条目：</strong>抓不到正文会明确标出失败原因等待重试，绝不默默写入空文件。</li>' +
+            '</ul>'
+          demo.innerHTML =
+            '<div class="md-sheet mono-box"><span style="color:var(--faint)">// 手机 QQ 发给 AstrBot：</span>\n' +
+            '帮我收一下这个视频：bilibili.com/video/BV1t71gz6EA8\n\n' +
+            '<span style="color:var(--faint)">// 落盘结果：收件箱/collect/Obsidian打通全系AI智能体.md</span>\n' +
+            '<span style="color:var(--ok)">status: success · channel: astrbot-qq · tags: [技术, Agent]</span>\n' +
+            '# Obsidian 刚刚打通了全系 AI 智能体\n' +
+            '- 核心要点：用标准 CLI / MCP 原生操作本地库，避免断链且省 token。\n' +
+            '- 已自动建立关联：[[笔记/本地优先原则]]</div>'
+        } else {
+          explain.innerHTML =
+            '<p>任务同样没有单独建数据库：每条任务就是 Vault 里的一篇普通 Markdown（带状态、截止时间、父子关系和自由标签）。</p>' +
+            '<ul class="point-list">' +
+              '<li><strong>多标签自由筛选看板：</strong>「待办 / 进行中 / 已完成」拖拽流转，支持已逾期、今日到期自动置顶提醒。</li>' +
+              '<li><strong>今日待办自动进对话视野：</strong>每次开启新会话，只把「已逾期和今天到期」的任务注入轻量常驻层，不塞无关旧待办。</li>' +
+              '<li><strong>现算周/月/年热力复盘：</strong>看自己半年精力投在哪些标签上，需要保存才手动生成一篇可撤销的复盘笔记。</li>' +
+            '</ul>'
+          demo.innerHTML =
+            '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' +
+              '<div class="md-sheet"><div style="font-size:11.5px;color:var(--faint);margin-bottom:6px">待办 · 2</div><div style="font-weight:600;font-size:12.5px">整理 Agent 评测体系读书笔记</div><span class="pill warn" style="margin-top:6px">今日到期</span></div>' +
+              '<div class="md-sheet"><div style="font-size:11.5px;color:var(--faint);margin-bottom:6px">进行中 · 1</div><div style="font-weight:600;font-size:12.5px">把上下文分层原则并入成熟笔记</div><span class="pill accent" style="margin-top:6px">#写作</span></div>' +
+              '<div class="md-sheet"><div style="font-size:11.5px;color:var(--faint);margin-bottom:6px">本周已完成 · 3</div><div style="font-weight:600;font-size:12.5px">跑通 2,300+ 回归用例</div><span class="pill ok" style="margin-top:6px">已归档</span></div>' +
+            '</div>' +
+            '<div class="md-sheet" style="font-size:12.5px;color:var(--muted)">把任意任务点「挂到聊天」，Agent 就能直接结合任务背景帮你拆子任务或起草计划。</div>'
+        }
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('[data-s3]'), function (b) {
+        b.onclick = function () {
+          s3Mode = b.getAttribute('data-s3')
+          Array.prototype.forEach.call(document.querySelectorAll('[data-s3]'), function (x) {
+            x.setAttribute('aria-selected', String(x === b))
+          })
+          renderS3()
+        }
+      })
+      renderS3()
+
+      /* ── Scenario 4: Hosts + Memory Isolation ── */
+      var HOSTS = [
+        { id: 'obs', name: 'Obsidian', grade: 'ok', label: '已实机验收', detail: '完整 8 个面板（对话 / 历史 / 记忆 / 批注 / 采集 / 园丁 / 任务 / 设置），直连本地 /v1 与 /mcp。' },
+        { id: 'cc', name: 'Claude Code', grade: 'ok', label: '已实机验收', detail: '写代码时顺手查笔记、引用方案路径、更新项目进度并由同一套 Git 快照兜底。' },
+        { id: 'dsh', name: 'DSH', grade: 'ok', label: '已实机验收', detail: '经 Streamable HTTP 直连 /mcp，跑通跨端检索、双链整理、话题接续与回滚闭环。' },
+        { id: 'qq', name: '手机 QQ', grade: 'ok', label: '已实机验收', detail: '经 AstrBot 连接同一台电脑的 /mcp：出门私聊扔链接采集、查今天到期任务、记新待办。' },
+        { id: 'mail', name: 'AgentMail', grade: 'warn', label: 'MCP 扩展接入', detail: '按标准 MCP 扩展协议接入：收信仅作只读素材，发邮件会硬暂停在确认卡片，绝不未经同意发出。' }
+      ]
+      var activeHost = HOSTS[0]
+      function renderHosts() {
+        var grid = document.getElementById('hostGrid')
+        grid.innerHTML = HOSTS.map(function (h) {
+          return (
+            '<button class="host-btn" type="button" data-h="' + h.id + '" aria-pressed="' + (h.id === activeHost.id) + '">' +
+              '<span class="pill ' + h.grade + '" style="font-size:10.5px;padding:1px 7px;width:fit-content">' + esc(h.label) + '</span>' +
+              '<strong style="font-size:13px">' + esc(h.name) + '</strong>' +
+            '</button>'
+          )
+        }).join('')
+        document.getElementById('hostDetail').innerHTML =
+          '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><b>' + esc(activeHost.name) + '</b><span class="pill ' + activeHost.grade + '">' + esc(activeHost.label) + '</span></div>' +
+          '<div style="font-size:13px;color:var(--muted)">' + esc(activeHost.detail) + '</div>'
+        Array.prototype.forEach.call(grid.querySelectorAll('[data-h]'), function (b) {
           b.onclick = function () {
-            var found = HOSTS.find(function (x) { return x.id === b.getAttribute('data-host') })
-            if (found) { activeHost = found; renderHosts() }
+            activeHost = HOSTS.find(function (x) { return x.id === b.getAttribute('data-h') }) || HOSTS[0]
+            renderHosts()
           }
         })
       }
       renderHosts()
 
-      /* ── Chapter 2: V7 Tasks & Collect Multi-View ── */
-      var TASKS = [
-        { id: 't-101', title: '收口 Ark v2 安装向导与示例配置', state: 'doing', due: '今日到期', tags: ['工作', '写作'], parent: 'v2 开源准备 · 3/5' },
-        { id: 't-102', title: '复核 AstrBot 私聊采集与任务联动记录', state: 'done', due: '本周完成', tags: ['工作', '报告'], parent: 'v2 开源准备 · 4/5' },
-        { id: 't-103', title: '整理 Kleppmann 本地优先软件演讲摘录', state: 'todo', due: '明天', tags: ['阅读', '写作'], parent: '' },
-        { id: 't-104', title: '补齐下周技术分享差旅与演示设备清单', state: 'todo', due: '已逾期 1 天', tags: ['工作', '出差'], parent: '' },
-        { id: 't-105', title: '跑通 evals/gate.py 回归门禁全量用例', state: 'done', due: '本周完成', tags: ['工作', '报告'], parent: '' },
-        { id: 't-106', title: '周末长跑 10km 与下月睡眠节律复盘', state: 'doing', due: '周日', tags: ['生活'], parent: '' }
-      ]
-      var CO_FLOW = {
-        '全部': [
-          { tag: '工作', count: 18, pct: 56 },
-          { tag: '报告', count: 9, pct: 28 },
-          { tag: '写作', count: 8, pct: 25 },
-          { tag: '阅读', count: 7, pct: 22 },
-          { tag: '出差', count: 5, pct: 16 },
-          { tag: '生活', count: 5, pct: 16 }
-        ],
-        '工作': [
-          { tag: '报告', count: 9, pct: 50 },
-          { tag: '写作', count: 5, pct: 28 },
-          { tag: '出差', count: 4, pct: 22 }
-        ],
-        '写作': [
-          { tag: '阅读', count: 6, pct: 75 },
-          { tag: '工作', count: 5, pct: 62 }
-        ]
-      }
-      var viewMode = 'tasks-board'
-      var activeTag = '全部'
-      var insightTag = '全部'
-
-      function renderPluginView() {
-        var el = document.getElementById('pluginViewBody')
-        if (viewMode === 'tasks-board') {
-          var tags = ['全部', '工作', '报告', '写作', '阅读', '出差', '生活']
-          var filtered = TASKS.filter(function (t) { return activeTag === '全部' || t.tags.indexOf(activeTag) >= 0 })
-          var cols = [
-            { key: 'todo', name: '待办' },
-            { key: 'doing', name: '进行中' },
-            { key: 'done', name: '已完成（本周）' }
-          ]
-          el.innerHTML =
-            '<div class="chip-row">' +
-              '<span style="font-size:12px;color:var(--faint)">自由标签筛选：</span>' +
-              tags.map(function (tg) {
-                return '<button class="tchip ' + (activeTag === tg ? 'on' : '') + '" type="button" data-btag="' + tg + '">' + tg + '</button>'
-              }).join('') +
-              '<span class="spacer"></span>' +
-              '<span class="pill warn">已逾期 1 · 今日到期 1</span>' +
-            '</div>' +
-            '<div class="kanban">' +
-              cols.map(function (c) {
-                var items = filtered.filter(function (x) { return x.state === c.key })
-                return (
-                  '<div class="kcol">' +
-                    '<div class="kcol-head"><span>' + c.name + '</span><span>' + items.length + '</span></div>' +
-                    (items.length
-                      ? items.map(function (it) {
-                          return (
-                            '<div class="kcard">' +
-                              '<div style="font-weight:600">' + esc(it.title) + '</div>' +
-                              (it.parent ? '<div style="font-size:11.5px;color:var(--accent)">↳ ' + esc(it.parent) + '</div>' : '') +
-                              '<div class="kcard-tags">' +
-                                it.tags.map(function (tg) { return '<span class="ktag">#' + esc(tg) + '</span>' }).join('') +
-                                '<span style="margin-left:auto;color:' + (it.due.indexOf('逾期') >= 0 ? 'var(--danger)' : 'var(--faint)') + '">' + esc(it.due) + '</span>' +
-                              '</div>' +
-                            '</div>'
-                          )
-                        }).join('')
-                      : '<div style="font-size:12px;color:var(--faint);padding:12px 4px">当前标签下无任务</div>') +
-                  '</div>'
-                )
-              }).join('') +
-            '</div>'
-          Array.prototype.forEach.call(el.querySelectorAll('[data-btag]'), function (b) {
-            b.onclick = function () { activeTag = b.getAttribute('data-btag'); renderPluginView() }
-          })
-        } else if (viewMode === 'tasks-insight') {
-          var months = [
-            ['1 月', 2, 'lv1'], ['2 月', 1, ''], ['3 月', 3, 'lv1'], ['4 月', 2, 'lv1'],
-            ['5 月', 4, 'lv2'], ['6 月', 3, 'lv1'], ['7 月', 2, 'lv1'], ['8 月', 5, 'lv2'],
-            ['9 月', 4, 'lv2'], ['10 月', 6, 'lv2'], ['11 月', 5, 'lv2'], ['12 月', 0, '']
-          ]
-          var rows = CO_FLOW[insightTag] || CO_FLOW['全部']
-          el.innerHTML =
-            '<div class="chip-row">' +
-              '<span style="font-size:12px;color:var(--faint)">点选标签查看「共现构成」变化：</span>' +
-              ['全部', '工作', '写作'].map(function (tg) {
-                return '<button class="tchip ' + (insightTag === tg ? 'on' : '') + '" type="button" data-itag="' + tg + '">' + tg + '</button>'
-              }).join('') +
-              '<span class="spacer"></span>' +
-              '<span style="font-size:12px;color:var(--muted)">手动生成周报/月报/年报 → <code>tasks/reviews/*.md</code>（可撤销）</span>' +
-            '</div>' +
-            '<div class="insight-grid">' +
-              '<div>' +
-                '<div style="font-size:13px;font-weight:650;margin-bottom:10px">2026 月度完成热力（共 37 项完成）</div>' +
-                '<div class="heat-grid">' +
-                  months.map(function (m) {
-                    return '<div class="heat-cell ' + m[2] + '"><span>' + m[0] + '</span><span class="mono">' + m[1] + ' 件</span></div>'
-                  }).join('') +
-                '</div>' +
-              '</div>' +
-              '<div>' +
-                '<div style="font-size:13px;font-weight:650;margin-bottom:10px">' +
-                  (insightTag === '全部' ? '精力流向 · 全年标签分布' : '「#' + insightTag + '」任务的共现标签构成') +
-                '</div>' +
-                '<div class="flow-rows">' +
-                  rows.map(function (r) {
-                    return (
-                      '<div class="flow-row" data-jump="' + (CO_FLOW[r.tag] ? r.tag : '全部') + '">' +
-                        '<strong>#' + esc(r.tag) + '</strong>' +
-                        '<div class="bar-track"><div class="bar-fill" style="width:' + r.pct + '%"></div></div>' +
-                        '<span class="mono" style="text-align:right;color:var(--muted)">' + r.count + ' (' + r.pct + '%)</span>' +
-                      '</div>'
-                    )
-                  }).join('') +
-                '</div>' +
-              '</div>' +
-            '</div>'
-          Array.prototype.forEach.call(el.querySelectorAll('[data-itag]'), function (b) {
-            b.onclick = function () { insightTag = b.getAttribute('data-itag'); renderPluginView() }
-          })
-          Array.prototype.forEach.call(el.querySelectorAll('[data-jump]'), function (r) {
-            r.onclick = function () { insightTag = r.getAttribute('data-jump'); renderPluginView() }
-          })
-        } else {
-          el.innerHTML =
-            '<div class="kanban">' +
-              '<div class="kcard"><span class="pill ok" style="width:fit-content">已完成 · Bilibili</span><b>Local-First 软件十年回顾：为什么文件比云数据库长寿</b><span style="color:var(--muted);font-size:12.5px">经手机 QQ 投递 → CC 字幕提取 → 提炼 4 条结构化要点并双链至 [[笔记/真源原则]]</span></div>' +
-              '<div class="kcard"><span class="pill ok" style="width:fit-content">已完成 · 公众号文章</span><b>LLM-as-a-Judge 校准实践：为什么二元判据优于 1–5 分</b><span style="color:var(--muted);font-size:12.5px">经 Obsidian 面板投递 → 清洗正文 Markdown → 自动归档至技术分类</span></div>' +
-              '<div class="kcard"><span class="pill warn" style="width:fit-content">需处理 · 字幕缺失</span><b>无字幕生肉访谈音频（支持一键转本地语音转写重试）</b><span style="color:var(--muted);font-size:12.5px">失败原因显式记录在条目状态中，绝不静默写入残缺空笔记</span></div>' +
-            '</div>'
-        }
-      }
-
-      Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (btn) {
-        btn.addEventListener('click', function () {
-          viewMode = btn.getAttribute('data-view')
-          Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) {
-            b.setAttribute('aria-selected', String(b === btn))
-          })
-          renderPluginView()
-        })
-      })
-      renderPluginView()
-
-      /* ── Chapter 3: Interactive Memory Isolation Demo ── */
       var INIT_MEM = [
         { id: 'm1', text: '写技术方案时先列「不做什么」与硬边界，再写正体设计。', status: 'confirmed', via: 'obsidian', tok: 68 },
         { id: 'm2', text: '代码示例默认使用 TypeScript 严格模式与显式返回类型。', status: 'confirmed', via: 'dsh', tok: 57 },
         { id: 'm3', text: '偏好把周报固定在每周五晚上 21:00 自动汇总。', status: 'inferred', via: null, tok: 52 }
       ]
       var mems = JSON.parse(JSON.stringify(INIT_MEM))
-
-      function renderMemDemo() {
+      function renderMem() {
         var resTok = mems.reduce(function (s, m) { return m.status === 'confirmed' ? s + m.tok : s }, 0)
         document.getElementById('memBudgetPill').textContent = '常驻层：' + resTok + ' / 2000 tok'
-        var box = document.getElementById('memDemoBox')
+        var box = document.getElementById('memBox')
         box.innerHTML = mems.map(function (m) {
-          var isConf = m.status === 'confirmed'
+          var ok = m.status === 'confirmed'
           return (
-            '<div class="mem-item">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
-                '<span class="pill ' + (isConf ? 'ok' : 'warn') + '">' +
-                  (isConf ? 'confirmed · via: ' + m.via + '（进常驻层）' : 'inferred · 不进常驻层') +
-                '</span>' +
-                (!isConf
-                  ? '<button class="btn btn-sm btn-primary" type="button" data-confirm="' + m.id + '">确认升入常驻层</button>'
-                  : '<span class="mono" style="font-size:11.5px;color:var(--faint)">+' + m.tok + ' tok</span>') +
+            '<div class="md-sheet" style="padding:10px 12px">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px">' +
+                '<span class="pill ' + (ok ? 'ok' : 'warn') + '">' + (ok ? '已确认 · via: ' + m.via : '推断 · 不进常驻层') + '</span>' +
+                (!ok ? '<button class="btn btn-sm btn-primary" type="button" data-mc="' + m.id + '">确认升入常驻层</button>' : '<span class="mono" style="font-size:11.5px;color:var(--faint)">+' + m.tok + ' tok</span>') +
               '</div>' +
-              '<div>' + (isConf ? '' : '<strong style="color:var(--warn)">[推测，未确认] </strong>') + esc(m.text) + '</div>' +
+              '<div style="font-size:13px">' + (ok ? '' : '<strong style="color:var(--warn)">[推测，未确认] </strong>') + esc(m.text) + '</div>' +
             '</div>'
           )
         }).join('')
-        Array.prototype.forEach.call(box.querySelectorAll('[data-confirm]'), function (b) {
+        Array.prototype.forEach.call(box.querySelectorAll('[data-mc]'), function (b) {
           b.onclick = function () {
-            var item = mems.find(function (x) { return x.id === b.getAttribute('data-confirm') })
-            if (item) { item.status = 'confirmed'; item.via = 'obsidian'; renderMemDemo() }
+            var item = mems.find(function (x) { return x.id === b.getAttribute('data-mc') })
+            if (item) { item.status = 'confirmed'; item.via = 'obsidian'; renderMem() }
           }
         })
       }
       document.getElementById('downgradeDshBtn').onclick = function () {
         mems.forEach(function (m) { if (m.via === 'dsh') { m.status = 'inferred'; m.via = null } })
-        renderMemDemo()
+        renderMem()
       }
       document.getElementById('resetMemBtn').onclick = function () {
         mems = JSON.parse(JSON.stringify(INIT_MEM))
-        renderMemDemo()
+        renderMem()
       }
-      renderMemDemo()
+      renderMem()
 
-      /* ── Chapter 4: 5-Step Quickstart ── */
-      var STEPS = [
-        { title: '1. 初始化库', sub: '生成配置与令牌', cmd: 'ark init ~/Documents/MyVault\n# 自动生成 ark.toml、mcp.json 与 .env（含随机 ARK_TOKEN），并初始化 Git 仓库' },
-        { title: '2. 配置只读与预算', sub: '填 ark.toml 与 .env', cmd: '# ark.toml\nvault = "~/Documents/MyVault"\nreadonly = ["raw/"]\n\n[core]\nlisten = "127.0.0.1:8650"\ntrace = "summary"' },
-        { title: '3. 启动单进程大脑', sub: '同时暴露 /mcp 与 /v1', cmd: 'ark serve\n# Listening on http://127.0.0.1:8650 (/mcp Streamable HTTP + /v1 OpenAI SSE)' },
-        { title: '4. 开启 Obsidian 面板', sub: '填入地址与 ARK_TOKEN', cmd: '# Obsidian → 设置 → Ark 插件\nServer URL: http://127.0.0.1:8650\nToken:      <粘贴 .env 中的 ARK_TOKEN>' },
-        { title: '5. 接入任意Agent', sub: 'Claude Code / DSH / QQ', cmd: 'claude mcp add --transport http ark-core http://127.0.0.1:8650/mcp \\\n  --header "Authorization: Bearer $ARK_TOKEN"' }
+      /* ── Chapter 4: Dual-Track Install ── */
+      var installTrack = 'human'
+      var humanStep = 0
+      var HUMAN_STEPS = [
+        { title: '1. 准备依赖', sub: 'Python 3.11+ / uv', cmd: 'git clone <ark-repo-url>\ncd ark-v2/main\nuv sync --all-packages' },
+        { title: '2. 初始化 Vault', sub: '生成配置与 Token', cmd: 'uv run ark init "E:\\你的Obsidian库路径"\n# 自动生成 ark.toml、.env（含随机 ARK_TOKEN）并初始化 Git 仓库\n# 打开 .env 填入你的模型 API Key（如 DEEPSEEK_API_KEY）' },
+        { title: '3. 启动常驻服务', sub: '一个进程全托管', cmd: 'uv run ark serve\n# Listening on http://127.0.0.1:8650（同时提供 /mcp 与 /v1 接口）' },
+        { title: '4. 装 Obsidian 插件', sub: '解压三件套填入 Token', cmd: '# 从 Release 获取插件包 ark-obsidian.zip（或本地构建 dist/）\n# 解压至 <你的Vault>/.obsidian/plugins/ark/\n# 在 Obsidian 设置 → Ark 插件填入地址 http://127.0.0.1:8650 与 ARK_TOKEN' },
+        { title: '5. 接入外部宿主', sub: 'Claude Code / DSH', cmd: 'claude mcp add --transport http ark-core http://127.0.0.1:8650/mcp \\\n  --header "Authorization: Bearer $ARK_TOKEN"' }
       ]
-      var stepIdx = 0
-      function renderSteps() {
-        var tabs = document.getElementById('stepTabs')
-        tabs.innerHTML = STEPS.map(function (s, i) {
-          return (
-            '<button class="step-btn" role="tab" type="button" data-step="' + i + '" aria-selected="' + (i === stepIdx) + '">' +
-              '<div style="font-weight:650;font-size:13.5px">' + esc(s.title) + '</div>' +
-              '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + esc(s.sub) + '</div>' +
-            '</button>'
-          )
-        }).join('')
-        document.getElementById('stepCode').textContent = STEPS[stepIdx].cmd
-        Array.prototype.forEach.call(tabs.querySelectorAll('[data-step]'), function (b) {
-          b.onclick = function () { stepIdx = Number(b.getAttribute('data-step')); renderSteps() }
-        })
+      var AGENT_PROMPT =
+        '请阅读本仓库的 INSTALL-FOR-AGENT.md，严格按其中的前置提问、环境探测、安全红线与验收断言，帮我把 Ark 后端服务和 Obsidian 插件安装并配置到我的本地知识库。\n\n' +
+        '要求：\n' +
+        '1. 执行任何写入前，先一次性向我确认目标 Vault 绝对路径与模型 API Key；\n' +
+        '2. 严禁修改我 Vault 里任何已有 Markdown 笔记或执行 git reset --hard / checkout -- .；\n' +
+        '3. 凭据只准写入 .env，禁止打印明文 Key；\n' +
+        '4. 跑通 /v1/models、/mcp 工具发现与插件三件套校验后，再向我汇报结果。'
+
+      function renderInstall() {
+        var body = document.getElementById('installBody')
+        if (installTrack === 'human') {
+          body.innerHTML =
+            '<div class="steps-grid" id="hSteps">' +
+              HUMAN_STEPS.map(function (s, i) {
+                return (
+                  '<button class="step-btn" type="button" data-hs="' + i + '" aria-selected="' + (i === humanStep) + '">' +
+                    '<div style="font-weight:650;font-size:13px">' + esc(s.title) + '</div>' +
+                    '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + esc(s.sub) + '</div>' +
+                  '</button>'
+                )
+              }).join('') +
+            '</div>' +
+            '<div class="term-box"><pre id="installCode">' + esc(HUMAN_STEPS[humanStep].cmd) + '</pre><button class="copy-btn" id="copyInstallBtn" type="button">复制命令</button></div>'
+          Array.prototype.forEach.call(body.querySelectorAll('[data-hs]'), function (b) {
+            b.onclick = function () { humanStep = Number(b.getAttribute('data-hs')); renderInstall() }
+          })
+        } else {
+          body.innerHTML =
+            '<p style="margin:0 0 12px;font-size:14px;color:var(--muted)">仓库内置了专门给 Agent 读的机器可执行 SOP（<code>INSTALL-FOR-AGENT.md</code>）。把下面这段话直接发给 <strong>Claude Code / Cursor / Codex / DSH</strong>，它会自动探测环境、只问你一次路径与 Key，并在全部 HTTP/MCP 断言跑通后交接给你：</p>' +
+            '<div class="term-box"><pre id="installCode">' + esc(AGENT_PROMPT) + '</pre><button class="copy-btn" id="copyInstallBtn" type="button">复制提示词</button></div>'
+        }
+        document.getElementById('copyInstallBtn').onclick = function () {
+          var btn = document.getElementById('copyInstallBtn')
+          var txt = document.getElementById('installCode').textContent
+          try {
+            navigator.clipboard.writeText(txt)
+            btn.textContent = '✓ 已复制'
+            setTimeout(function () { btn.textContent = installTrack === 'human' ? '复制命令' : '复制提示词' }, 1500)
+          } catch (_) {}
+        }
       }
-      document.getElementById('copyCmdBtn').onclick = function () {
-        var btn = document.getElementById('copyCmdBtn')
-        try {
-          navigator.clipboard.writeText(STEPS[stepIdx].cmd)
-          btn.textContent = '✓ 已复制'
-          setTimeout(function () { btn.textContent = '复制命令' }, 1600)
-        } catch (_) {}
-      }
-      renderSteps()
+      Array.prototype.forEach.call(document.querySelectorAll('[data-inst]'), function (b) {
+        b.onclick = function () {
+          installTrack = b.getAttribute('data-inst')
+          Array.prototype.forEach.call(document.querySelectorAll('[data-inst]'), function (x) {
+            x.setAttribute('aria-selected', String(x === b))
+          })
+          renderInstall()
+        }
+      })
+      renderInstall()
     })()
   </script>
 </body>
