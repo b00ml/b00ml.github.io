@@ -143,7 +143,12 @@ export function buildHomeViewModel(input: HomeCurationInput): HomeViewModel {
     .slice(0, RECENT_NOTES_LIMIT)
 
   return {
-    featuredProjects: buildProjectCards(input.projects, { isProd, featuredOnly: true }),
+    // Demos are self-set exercises, not delivered artefacts: they get their own
+    // column on /projects but never take a flagship slot on /.
+    featuredProjects: buildProjectCards(
+      input.projects.filter((entry) => entry.data.status !== 'demo'),
+      { isProd, featuredOnly: true }
+    ),
     featuredWriting,
     recentNotes
   }

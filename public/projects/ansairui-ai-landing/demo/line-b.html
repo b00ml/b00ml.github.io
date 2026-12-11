@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>安赛瑞 · 跨境 AI 平台 Agent 运行台 · 五环节 Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;400;500;700;900&family=Azeret+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   业务线 B · 跨境 AI 平台 · Agent 运行台
+   设计语言：航线控制台（Mission Console）
+   与业务线 A 的暖纸工业台形成「白班 / 夜航」对照
+   单一强调色：朱（Vermilion）—— 日本市场语义 + 工业信号色系
+   ============================================================ */
+
+:root{
+  --bg:#0a0c0f;
+  --bg-2:#0e1216;
+  --panel:#141a20;
+  --panel-2:#1a2129;
+  --panel-3:#212a33;
+  --line:#242d36;
+  --line-2:#34404c;
+
+  --txt:#e9e5de;
+  --txt-2:#a9b3bd;
+  --txt-3:#6d7986;
+  --txt-4:#4b5560;
+
+  /* 单一强调色：朱 */
+  --accent:#d9462f;
+  --accent-2:#ff6b4a;
+  --accent-dim:rgba(217,70,47,.14);
+  --accent-rgb:217,70,47;
+
+  /* 功能状态色（仅判定用，不做装饰） */
+  --ok:#4fa87a;
+  --warn:#d9a441;
+  --fail:#d9534f;
+
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","PingFang SC","Microsoft YaHei UI",sans-serif;
+  --mono:"Azeret Mono","Cascadia Code","Consolas",ui-monospace,monospace;
+
+  --rail:248px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:var(--sans);font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* 环境光 + 扫描线 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 78% -8%, rgba(217,70,47,.13), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 8% 105%, rgba(74,168,184,.07), transparent 60%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.035;
+  background-image:repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 3px);
+}
+
+.shell{display:grid;grid-template-columns:var(--rail) 1fr;min-height:100vh;position:relative;z-index:1}
+
+/* ============================================================
+   左轨
+   ============================================================ */
+.rail{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  border-right:1px solid var(--line);
+  background:linear-gradient(180deg,#0d1115,#0a0c0f);
+  display:flex;flex-direction:column;padding:24px 0 18px;
+}
+.rail-brand{padding:0 20px 18px;border-bottom:1px solid var(--line)}
+.rail-brand .mark{
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--accent);
+  line-height:1.5;
+}
+.rail-brand .mark i{
+  width:6px;height:6px;background:var(--accent);display:block;
+  animation:beat 2.4s ease-in-out infinite;
+}
+@keyframes beat{0%,100%{opacity:1}50%{opacity:.3}}
+.rail-brand h1{font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.35;margin-top:10px}
+.rail-brand p{font-size:11px;color:var(--txt-3);margin-top:7px;line-height:1.6}
+
+.rail-nav{padding:12px 10px;flex:1}
+.rail-nav .lbl{
+  font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--txt-4);padding:8px 10px 9px;
+}
+.nav-item{
+  display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;
+  padding:11px 10px;cursor:pointer;border:0;background:none;color:inherit;
+  font-family:inherit;text-align:left;width:100%;
+  border-left:2px solid transparent;
+  transition:background .16s ease,border-color .16s ease;
+}
+.nav-item:hover{background:rgba(255,255,255,.035)}
+.nav-item.on{background:rgba(217,70,47,.08);border-left-color:var(--accent)}
+.nav-item .n{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--txt-4);padding-top:2px}
+.nav-item.on .n{color:var(--accent)}
+.nav-item .t{display:block;font-size:12.5px;font-weight:500;line-height:1.35}
+.nav-item .s{
+  display:block;
+  font-family:var(--mono);font-size:8.5px;color:var(--txt-4);
+  margin-top:3px;letter-spacing:.1em;
+}
+.nav-item.on .s{color:var(--accent-2)}
+
+.rail-foot{
+  padding:13px 20px 0;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:9px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--txt-4);line-height:2;
+}
+.rail-foot b{color:var(--txt-2);font-weight:500}
+
+/* ============================================================
+   主区
+   ============================================================ */
+.main{padding-bottom:70px;min-width:0}
+
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:rgba(10,12,15,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);padding:12px 38px;
+  display:flex;align-items:center;justify-content:space-between;gap:22px;
+}
+.topbar .left{display:flex;align-items:baseline;gap:13px;min-width:0}
+.topbar .idx{
+  font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.16em;
+  color:var(--accent);white-space:nowrap;
+}
+.topbar .name{font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.topbar .obj{font-size:11px;color:var(--txt-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 模式切换：人工 / Agent */
+.mode-switch{display:flex;align-items:center;gap:0;border:1px solid var(--line-2);flex-shrink:0}
+.mode-switch button{
+  border:0;background:transparent;color:var(--txt-3);
+  font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;padding:8px 15px;cursor:pointer;
+  transition:all .2s ease;
+}
+.mode-switch button.on{background:var(--accent);color:#fff}
+.mode-switch button:not(.on):hover{color:var(--txt);background:rgba(255,255,255,.05)}
+
+/* ============================================================
+   场景
+   ============================================================ */
+.scene{display:none;padding:0 38px}
+.scene.on{display:block;animation:fadeUp .4s cubic-bezier(.2,0,.3,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.scene-head{padding:38px 0 22px;max-width:1160px}
+.eyebrow{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:9.5px;font-weight:600;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--accent);
+}
+.eyebrow::before{content:"";width:24px;height:1.5px;background:var(--accent)}
+.scene-head h2{
+  font-size:clamp(26px,3.2vw,40px);font-weight:700;letter-spacing:-.035em;
+  line-height:1.15;margin-top:15px;max-width:22ch;
+}
+.scene-head h2 em{font-style:normal;color:var(--accent-2)}
+.scene-head .sub{font-size:14.5px;color:var(--txt-2);margin-top:14px;max-width:66ch;line-height:1.7}
+
+/* 四格规格 */
+.spec{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--line-2);border-bottom:1px solid var(--line);
+  margin-top:26px;max-width:1160px;
+}
+.spec > div{padding:14px 16px 14px 0;border-right:1px solid var(--line)}
+.spec > div:last-child{border-right:0;padding-right:0}
+.spec > div + div{padding-left:16px}
+.spec dt{
+  font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--txt-4);margin-bottom:7px;
+}
+.spec dd{font-size:12px;line-height:1.6;color:var(--txt-2)}
+.spec dd strong{color:var(--txt);font-weight:500}
+
+/* 指标 */
+.metrics{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--line);border:1px solid var(--line);
+  margin-top:30px;max-width:1160px;
+}
+.metric{background:var(--bg-2);padding:16px 18px}
+.metric .k{
+  font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--txt-4);
+}
+.metric .v{display:flex;align-items:baseline;gap:8px;margin-top:9px;flex-wrap:wrap}
+.metric .before{
+  font-family:var(--mono);font-size:17px;font-weight:400;color:var(--txt-4);
+  text-decoration:line-through;text-decoration-color:rgba(217,83,79,.55);
+}
+.metric .arrow{color:var(--line-2);font-size:12px}
+.metric .after{
+  font-family:var(--mono);font-size:25px;font-weight:600;letter-spacing:-.03em;
+  color:var(--accent-2);font-variant-numeric:tabular-nums;
+}
+.metric .note{font-size:10.5px;color:var(--txt-3);margin-top:8px;line-height:1.5}
+
+/* ============================================================
+   工作台
+   ============================================================ */
+.workbench{
+  margin-top:30px;max-width:1160px;
+  border:1px solid var(--line-2);background:var(--panel);
+  transition:border-color .3s ease;
+}
+.workbench.agent{border-color:rgba(217,70,47,.5);box-shadow:0 0 0 1px rgba(217,70,47,.12),0 14px 44px -18px rgba(217,70,47,.35)}
+.wb-head{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:10px 16px;background:var(--panel-3);border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:9.5px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--txt-3);
+  flex-wrap:wrap;
+}
+.workbench.agent .wb-head{background:rgba(217,70,47,.13);color:var(--accent-2);border-bottom-color:rgba(217,70,47,.28)}
+.wb-head .m{display:flex;align-items:center;gap:8px}
+.wb-head .d{width:6px;height:6px;background:currentColor;opacity:.5}
+.wb-head .d.live{background:var(--ok);opacity:1;animation:beat 1.6s ease-in-out infinite}
+.wb-body{padding:20px 16px 22px;min-height:320px}
+.wb-foot{
+  border-top:1px solid var(--line);padding:10px 16px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--txt-4);
+  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+
+/* 显隐 */
+.before-only{display:block}
+.agent-only{display:none}
+body.agent .before-only{display:none}
+body.agent .agent-only{display:block}
+/* 非 block 的 agent 组件需显式重申 */
+body.agent .grid-3.agent-only{display:grid}
+body.agent .orchestration.agent-only{display:grid}
+
+/* ============================================================
+   通用控件
+   ============================================================ */
+.btn{
+  border:1px solid var(--accent);background:var(--accent);color:#fff;
+  padding:9px 17px;font-family:var(--mono);font-size:10.5px;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
+  transition:all .16s ease;white-space:nowrap;
+}
+.btn:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--txt-2);border-color:var(--line-2)}
+.btn.ghost:hover{background:rgba(255,255,255,.06);color:var(--txt);border-color:var(--txt-3)}
+.btn.sm{padding:6px 11px;font-size:9.5px}
+
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 6px;border:1px solid currentColor;
+}
+.tag.ok{color:var(--ok)}
+.tag.warn{color:var(--warn)}
+.tag.fail{color:var(--fail)}
+.tag.acc{color:var(--accent-2)}
+.tag.mute{color:var(--txt-4)}
+
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.dim{color:var(--txt-3)}
+
+/* ============================================================
+   Agent 执行台：编排图 + 流式日志
+   ============================================================ */
+.run-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:11px 14px;background:var(--bg-2);border:1px solid var(--line);
+  margin-bottom:16px;flex-wrap:wrap;
+}
+.run-bar .st{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--txt-3);
+}
+.run-bar .st .dot2{
+  width:7px;height:7px;background:var(--txt-4);display:block;
+  transition:background .2s ease;
+}
+.run-bar .st .dot2.go{background:var(--accent);animation:beat 1s ease-in-out infinite}
+.run-bar .st .dot2.done{background:var(--ok)}
+.run-bar .counter{
+  font-family:var(--mono);font-size:10px;color:var(--txt-4);
+  display:flex;gap:16px;
+}
+.run-bar .counter b{color:var(--accent-2);font-weight:600}
+
+/* 编排图 */
+.orchestration{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:0;
+  margin-bottom:16px;align-items:stretch;
+}
+.orch-node{
+  position:relative;padding:13px 12px 13px 14px;
+  border:1px solid var(--line);background:var(--bg-2);
+  transition:all .3s ease;
+}
+.orch-node + .orch-node{border-left:0}
+.orch-node::after{
+  content:"";position:absolute;right:-7px;top:50%;width:7px;height:1px;
+  background:var(--line-2);z-index:2;transition:background .3s ease;
+}
+.orch-node:last-child::after{display:none}
+.orch-node .nn{
+  font-family:var(--mono);font-size:8.5px;font-weight:600;letter-spacing:.14em;
+  color:var(--txt-4);text-transform:uppercase;
+}
+.orch-node .nt{font-size:11.5px;font-weight:500;margin-top:5px;line-height:1.35}
+.orch-node .nm2{
+  font-family:var(--mono);font-size:8.5px;color:var(--txt-4);
+  margin-top:4px;letter-spacing:.04em;
+}
+.orch-node.active{
+  background:rgba(217,70,47,.12);border-color:var(--accent);
+}
+.orch-node.active::after{background:var(--accent)}
+.orch-node.active .nn{color:var(--accent-2)}
+.orch-node.active .nt{color:#fff}
+.orch-node.done{background:rgba(79,168,122,.08);border-color:rgba(79,168,122,.35)}
+.orch-node.done .nn{color:var(--ok)}
+
+/* 日志终端 */
+.terminal{
+  background:#070a0c;border:1px solid var(--line);
+  padding:14px 14px 12px;min-height:238px;max-height:340px;overflow-y:auto;
+  font-family:var(--mono);font-size:11px;line-height:1.85;
+  scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;
+}
+.terminal::-webkit-scrollbar{width:6px}
+.terminal::-webkit-scrollbar-thumb{background:var(--line-2)}
+.term-line{
+  display:grid;grid-template-columns:64px 78px 1fr;gap:10px;
+  padding:2px 0;animation:lineIn .22s ease both;
+}
+@keyframes lineIn{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.term-line .ts{color:var(--txt-4)}
+.term-line .who{color:var(--accent-2);font-weight:500;font-size:10px;padding-top:1px}
+.term-line .who.sys{color:var(--ok)}
+.term-line .who.tool{color:#6fa8bd}
+.term-line .msg{color:var(--txt-2);word-break:break-word}
+.term-line .msg b{color:var(--txt);font-weight:500}
+.term-line .msg .kw{color:var(--accent-2)}
+.term-line.is-tool .msg{color:#8ec3d4}
+.term-line.is-ok .msg{color:var(--ok)}
+.term-line.is-warn .msg{color:var(--warn)}
+
+/* ============================================================
+   环节 1 · 选品
+   ============================================================ */
+.cand-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:14px}
+.cand{background:var(--bg-2);padding:13px 14px}
+.cand.top{background:rgba(217,70,47,.1);border-left:2px solid var(--accent)}
+.cand .sk{
+  font-family:var(--mono);font-size:8.5px;font-weight:600;letter-spacing:.14em;
+  color:var(--txt-4);text-transform:uppercase;
+}
+.cand.top .sk{color:var(--accent-2)}
+.cand .nm3{font-size:12.5px;font-weight:500;margin-top:6px;line-height:1.4}
+.cand .nums{
+  display:flex;gap:14px;margin-top:9px;font-family:var(--mono);font-size:10px;
+  color:var(--txt-3);flex-wrap:wrap;
+}
+.cand .nums b{color:var(--txt);font-weight:600}
+.cand .score{
+  margin-top:10px;height:3px;background:var(--panel-3);position:relative;
+}
+.cand .score i{position:absolute;left:0;top:0;height:100%;background:var(--accent)}
+
+.insight{
+  margin-top:16px;border:1px solid rgba(217,70,47,.35);
+  background:rgba(217,70,47,.07);padding:14px 16px;
+}
+.insight .h{
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent-2);margin-bottom:9px;
+}
+.insight .h::before{content:"";width:7px;height:7px;background:var(--accent)}
+.insight p{font-size:12.5px;line-height:1.7;color:var(--txt-2)}
+.insight p strong{color:#fff;font-weight:500}
+
+/* ============================================================
+   环节 2 · 内容本地化（日本站 Listing）
+   ============================================================ */
+.listing{
+  border:1px solid var(--line);background:var(--bg-2);padding:16px 18px;
+  font-family:var(--sans);
+}
+.listing .lj-title{
+  font-size:13px;font-weight:700;line-height:1.6;color:#fff;
+  padding-bottom:12px;border-bottom:1px solid var(--line);
+}
+.listing .lj-title span{
+  display:inline-block;background:rgba(217,70,47,.18);color:var(--accent-2);
+  font-size:9px;font-family:var(--mono);padding:1px 6px;margin-right:6px;
+  letter-spacing:.1em;vertical-align:middle;
+}
+.listing ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:9px}
+.listing li{
+  position:relative;padding-left:14px;
+  font-size:12px;line-height:1.7;color:var(--txt-2);
+}
+.listing li::before{
+  content:"・";position:absolute;left:0;top:0;
+  color:var(--accent);font-weight:700;
+}
+.listing li b{color:var(--txt);font-weight:500}
+.listing .lj-spec{
+  margin-top:14px;padding-top:12px;border-top:1px dashed var(--line-2);
+  font-family:var(--mono);font-size:10px;color:var(--txt-3);line-height:2;
+}
+.listing .lj-spec span{color:var(--txt-4);display:inline-block;min-width:88px}
+
+.two-col{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+.side-note{border:1px solid var(--line);background:var(--bg-2);padding:15px}
+.side-note h4{
+  font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--txt-4);margin-bottom:12px;
+}
+.side-note .sl{
+  display:flex;justify-content:space-between;gap:10px;
+  font-size:11.5px;padding:7px 0;border-bottom:1px dashed var(--line);
+}
+.side-note .sl:last-child{border-bottom:0}
+.side-note .sl .k{color:var(--txt-3)}
+.side-note .sl .v{font-family:var(--mono);font-weight:600;color:var(--accent-2)}
+
+/* ============================================================
+   环节 3 · 合规校验
+   ============================================================ */
+.check-list{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line)}
+.check-row{
+  background:var(--bg-2);padding:12px 14px;
+  display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:start;
+  transition:background .2s ease;
+}
+.check-row .ic{
+  font-family:var(--mono);font-size:12px;font-weight:600;line-height:1.4;
+}
+.check-row.p .ic{color:var(--ok)}
+.check-row.w .ic{color:var(--warn)}
+.check-row.f .ic{color:var(--fail)}
+.check-row.w{background:rgba(217,164,65,.06)}
+.check-row.f{background:rgba(217,83,79,.08)}
+.check-row .tt{font-size:12.5px;font-weight:500;line-height:1.45}
+.check-row .ds{font-size:11px;color:var(--txt-3);margin-top:5px;line-height:1.6}
+.check-row .ds code{
+  font-family:var(--mono);font-size:10px;background:var(--panel-3);
+  padding:1px 5px;color:var(--accent-2);
+}
+.check-row .fix{
+  margin-top:9px;padding:9px 11px;background:rgba(79,168,122,.09);
+  border-left:2px solid var(--ok);font-size:11px;color:var(--txt-2);line-height:1.6;
+}
+.check-row .fix b{color:var(--ok);font-weight:600}
+
+.check-summary{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);margin-top:14px;
+}
+.check-summary > div{background:var(--bg-2);padding:12px 14px}
+.check-summary .k{
+  font-family:var(--mono);font-size:8.5px;font-weight:600;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--txt-4);
+}
+.check-summary .n{
+  font-family:var(--mono);font-size:22px;font-weight:600;
+  letter-spacing:-.03em;margin-top:6px;
+}
+.check-summary .n.ok{color:var(--ok)}
+.check-summary .n.warn{color:var(--warn)}
+.check-summary .n.acc{color:var(--accent-2)}
+
+/* ============================================================
+   环节 4 · 客服自主执行
+   ============================================================ */
+.chat{display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:10px;max-width:86%}
+.msg .av{
+  width:24px;height:24px;flex-shrink:0;border:1px solid var(--line-2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:8.5px;font-weight:600;color:var(--txt-3);
+  background:var(--panel-2);
+}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg.user .av{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.msg .bubble{
+  border:1px solid var(--line-2);background:var(--bg-2);
+  padding:10px 13px;font-size:12.5px;line-height:1.65;color:var(--txt-2);
+}
+.msg.user .bubble{background:var(--panel-3);color:var(--txt);border-color:var(--line-2)}
+.msg.ag .bubble{border-left:2px solid var(--accent)}
+.msg .bubble b{color:var(--txt);font-weight:500}
+
+.action-log{
+  margin-top:8px;padding:10px 12px;background:#070a0c;
+  border:1px solid var(--line);font-family:var(--mono);font-size:10px;
+  line-height:1.9;color:var(--txt-3);
+}
+.action-log .al{display:flex;gap:8px}
+.action-log .al .k{color:var(--ok);flex-shrink:0}
+.action-log .al .v{color:var(--txt-2)}
+
+/* ============================================================
+   环节 5 · 履约对账
+   ============================================================ */
+.recon-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.recon-tbl th{
+  text-align:left;font-family:var(--mono);font-size:8.5px;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--txt-4);
+  padding:0 9px 8px;border-bottom:1px solid var(--line-2);white-space:nowrap;
+}
+.recon-tbl td{padding:9px;border-bottom:1px solid var(--line);vertical-align:middle}
+.recon-tbl .id{font-family:var(--mono);font-size:10.5px;color:var(--txt-2)}
+.recon-tbl .num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.recon-tbl .bad{color:var(--fail);font-weight:600}
+.recon-tbl tr.diff{background:rgba(217,83,79,.06)}
+
+.big-diff{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);
+  border:1px solid var(--line);margin-top:16px;
+}
+.big-diff > div{background:var(--bg-2);padding:15px 16px}
+.big-diff .k{
+  font-family:var(--mono);font-size:8.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--txt-4);
+}
+.big-diff .v{
+  font-family:var(--mono);font-size:24px;font-weight:600;letter-spacing:-.03em;
+  margin-top:8px;
+}
+.big-diff .v.acc{color:var(--accent-2)}
+.big-diff .v.fail{color:var(--fail)}
+.big-diff .d{font-size:10.5px;color:var(--txt-3);margin-top:7px;line-height:1.55}
+
+/* ============================================================
+   业务线 A / B 对照说明条
+   ============================================================ */
+.paradigm{
+  max-width:1160px;margin-top:34px;
+  border:1px solid var(--line);background:var(--panel);
+  display:grid;grid-template-columns:1fr 1fr;
+}
+.paradigm > div{padding:18px 20px}
+.paradigm > div + div{border-left:1px solid var(--line)}
+.paradigm .ph{
+  font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--txt-4);margin-bottom:10px;
+}
+.paradigm .pt{font-size:14px;font-weight:700;margin-bottom:8px;letter-spacing:-.01em}
+.paradigm .pb{font-size:12px;line-height:1.7;color:var(--txt-2)}
+.paradigm > div:last-child .pt{color:var(--accent-2)}
+
+.footnote{
+  max-width:1160px;margin:40px 0 0;padding-top:18px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--txt-3);line-height:1.75;
+}
+.footnote strong{color:var(--txt-2);font-weight:600}
+.footnote .disclaimer{
+  display:block;margin-top:11px;padding:11px 13px;background:var(--panel);
+  border-left:2px solid var(--accent);font-family:var(--mono);font-size:10px;
+  line-height:1.8;
+}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media(max-width:1080px){
+  :root{--rail:0px}
+  .shell{grid-template-columns:1fr}
+  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px 0 0}
+  .rail-nav{display:flex;overflow-x:auto;padding:9px 10px;gap:2px}
+  .rail-nav .lbl{display:none}
+  .nav-item{min-width:160px;border-left:0;border-bottom:2px solid transparent}
+  .nav-item.on{border-left:0;border-bottom-color:var(--accent)}
+  .rail-foot{display:none}
+  .topbar{padding:10px 16px;flex-wrap:wrap}
+  .scene{padding:0 16px}
+  .spec{grid-template-columns:1fr 1fr}
+  .spec > div{border-right:0;border-bottom:1px solid var(--line);padding-left:0}
+  .spec > div + div{padding-left:0}
+  .metrics{grid-template-columns:1fr}
+  .orchestration{grid-template-columns:1fr}
+  .orch-node + .orch-node{border-left:1px solid var(--line);border-top:0}
+  .orch-node::after{display:none}
+  .cand-grid{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  .check-summary{grid-template-columns:1fr 1fr}
+  .big-diff{grid-template-columns:1fr}
+  .paradigm{grid-template-columns:1fr}
+  .paradigm > div + div{border-left:0;border-top:1px solid var(--line)}
+  .term-line{grid-template-columns:52px 66px 1fr;font-size:10px}
+}
+
+@media print{
+  .rail,.topbar{display:none}
+  body{background:#fff;color:#000}
+  .scene{display:block!important;page-break-after:always}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ================= 左轨 ================= -->
+  <aside class="rail">
+    <div class="rail-brand">
+      <div class="mark"><i></i><span>Cross-border Agent</span></div>
+      <h1>跨境 AI 平台<br>五环节 Agent 运行台</h1>
+      <p>MRO 出海 · 日本市场起步<br>与业务线 A「只读建议」不同，这里 Agent 直接执行</p>
+    </div>
+
+    <nav class="rail-nav">
+      <div class="lbl">运营链路 · 五环节</div>
+      <button class="nav-item on" data-go="0">
+        <span class="n">01</span>
+        <span><span class="t">选品</span><span class="s">DISCOVERY</span></span>
+      </button>
+      <button class="nav-item" data-go="1">
+        <span class="n">02</span>
+        <span><span class="t">内容本地化</span><span class="s">LOCALIZATION</span></span>
+      </button>
+      <button class="nav-item" data-go="2">
+        <span class="n">03</span>
+        <span><span class="t">上架合规校验</span><span class="s">COMPLIANCE</span></span>
+      </button>
+      <button class="nav-item" data-go="3">
+        <span class="n">04</span>
+        <span><span class="t">客服与售后</span><span class="s">SERVICE</span></span>
+      </button>
+      <button class="nav-item" data-go="4">
+        <span class="n">05</span>
+        <span><span class="t">履约与对账</span><span class="s">RECONCILIATION</span></span>
+      </button>
+    </nav>
+
+    <div class="rail-foot">
+      <div>模式 · <b>Agent 自主执行</b></div>
+      <div>范围 · <b>对外产品，动作可回滚</b></div>
+      <div>口径 · <b>Demo 数据为合成样本</b></div>
+    </div>
+  </aside>
+
+  <!-- ================= 主区 ================= -->
+  <main class="main">
+
+    <div class="topbar">
+      <div class="left">
+        <span class="idx" id="tb-idx">L0B-01</span>
+        <span class="name" id="tb-name">选品</span>
+        <span class="obj" id="tb-obj">对象：品类运营 / 跨境买手</span>
+      </div>
+      <div class="mode-switch">
+        <button id="m-manual" class="on">人工流程</button>
+        <button id="m-agent">Agent 自主</button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         环节 01 · 选品
+         ============================================================ -->
+    <section class="scene on" data-scene="0">
+      <div class="scene-head">
+        <div class="eyebrow">Loop 01 · Discovery</div>
+        <h2>选品调研，<br>从 <em>3 天 1 个提案</em> 到 12 个并行验证。</h2>
+        <p class="sub">日本 BtoB-EC 有 514 万亿日元的盘子，但机会藏在「中国供应链强、日本卖得贵」的错配里。人工只能扒 5 个榜单、看 20 个 SKU；Agent 可以并行扫 6 类信号、对 300+ 候选做毛利建模，并且<strong>自己说明为什么这个反直觉</strong>。</p>
+      </div>
+
+      <dl class="spec">
+        <div><dt>业务场景</dt><dd>日本市场新品机会挖掘与立项</dd></div>
+        <div><dt>使用对象</dt><dd><strong>品类运营、跨境买手</strong>（每周 2–3 个品类）</dd></div>
+        <div><dt>核心痛点</dt><dd>榜单、评论、社媒、搜索词散在 6 处；<strong>人工单次调研 3 天，只能覆盖 20–30 个 SKU</strong></dd></div>
+        <div><dt>Agent 角色</dt><dd><strong>并行扫描 + 毛利建模 + 自主生成立项提案</strong></dd></div>
+      </dl>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">单次调研耗时</div>
+          <div class="v"><span class="before">3 天</span><span class="arrow">→</span><span class="after">11 min</span></div>
+          <div class="note">6 类信号并行抓取 + 毛利建模</div>
+        </div>
+        <div class="metric">
+          <div class="k">候选 SKU 覆盖</div>
+          <div class="v"><span class="before">20–30</span><span class="arrow">→</span><span class="after">312</span></div>
+          <div class="note">全量扫描后收敛到 12 个可立项提案</div>
+        </div>
+        <div class="metric">
+          <div class="k">提案证据完整度</div>
+          <div class="v"><span class="before">凭经验</span><span class="arrow">→</span><span class="after">100%</span></div>
+          <div class="note">每个提案强制绑定 5 类数据依据</div>
+        </div>
+      </div>
+
+      <div class="workbench" id="wb-1">
+        <div class="wb-head">
+          <span class="m"><span class="d" id="d1"></span><span id="h1">选品调研台 · 人工</span></span>
+          <span id="hm1">MANUAL RESEARCH</span>
+        </div>
+        <div class="wb-body">
+
+          <!-- 人工 -->
+          <div class="before-only">
+            <div class="cand-grid" style="grid-template-columns:repeat(4,1fr)">
+              <div class="cand">
+                <div class="sk">① 乐天榜单</div>
+                <div class="nm3">手动翻 8 个类目页</div>
+                <div class="nums"><span>约 <b>40 min</b></span></div>
+              </div>
+              <div class="cand">
+                <div class="sk">② 亚马逊 BSR</div>
+                <div class="nm3">翻 5 个 best seller 榜</div>
+                <div class="nums"><span>约 <b>35 min</b></span></div>
+              </div>
+              <div class="cand">
+                <div class="sk">③ 竞品评论</div>
+                <div class="nm3">挑 10 个竞品读差评</div>
+                <div class="nums"><span>约 <b>3 h</b></span></div>
+              </div>
+              <div class="cand">
+                <div class="sk">④ 供应链询价</div>
+                <div class="nm3">1688 找 5 家问价</div>
+                <div class="nums"><span>约 <b>1 天</b></span></div>
+              </div>
+            </div>
+            <div class="insight" style="border-color:var(--line-2);background:var(--panel-2)">
+              <div class="h" style="color:var(--txt-3)">人工流程的真实瓶颈</div>
+              <p>四份数据在四个地方，只能靠 Excel 拼起来。真正致命的不是慢，是<b>样本太小</b> —— 20 个 SKU 里挑 1 个，本质上是在赌。而且调研结论没法复用，下个品类从零开始。</p>
+            </div>
+          </div>
+
+          <!-- Agent -->
+          <div class="agent-only">
+            <div class="run-bar">
+              <div class="st"><span class="dot2" id="d1r"></span><span id="s1">待运行</span></div>
+              <div class="counter">
+                <span>工具调用 <b id="c1t">0</b></span>
+                <span>耗时 <b id="c1s">0.0s</b></span>
+                <span>Token <b id="c1k">0</b></span>
+              </div>
+              <button class="btn" id="run1">▶ 运行 选品 Agent</button>
+            </div>
+
+            <div class="orchestration agent-only" id="orch1"></div>
+            <div class="terminal" id="term1"></div>
+            <div id="result1"></div>
+          </div>
+
+        </div>
+        <div class="wb-foot">
+          <span id="f1">人工：6 处数据源分别抓取，Excel 手工拼合</span>
+          <span id="fc1">覆盖 20 个 SKU</span>
+        </div>
+      </div>
+
+      <div class="paradigm">
+        <div>
+          <div class="ph">Business Line A · 内部数字化</div>
+          <div class="pt">AI 只读，人拍板</div>
+          <div class="pb">ERP / WMS 里一次写错会传导到库存、成本、账期。所以模型只拿只读工具，结论必须带引用，放行永远由人点。</div>
+        </div>
+        <div>
+          <div class="ph">Business Line B · 跨境平台</div>
+          <div class="pt">Agent 直接执行，可回滚</div>
+          <div class="pb">对外产品的动作是「选品提案 / 生成草稿 / 提交工单」，每一步都可撤销、可留痕、错误在运营侧可发现。容错结构不同，所以可以更激进。</div>
+        </div>
+      </div>
+
+      <div class="footnote">
+        <strong>为什么敢让 Agent 自己跑完整个调研：</strong>因为选品的产物是「提案」，不是「订单」。提案错了，最多是运营划掉一行；而调研本身是纯读操作，不触碰任何资金和库存。这是业务线 B 可以放手的底层原因 —— <strong>动作的风险等级决定了 Agent 的自主度</strong>。
+        <span class="disclaimer">口径：312 个候选、11 分钟、毛利数据均为演示用合成样本，非安赛瑞真实经营数据。日本 BtoB-EC 市场规模 514.4 万亿日元出自日本经济产业省《令和6年度電子商取引に関する市場調査》。真实落地需接入平台 OpenAPI 并遵守其抓取条款。</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         环节 02 · 内容本地化
+         ============================================================ -->
+    <section class="scene" data-scene="1">
+      <div class="scene-head">
+        <div class="eyebrow">Loop 02 · Localization</div>
+        <h2>一条日语 Listing，<br>是 <em>4 个 Agent 接力</em> 写出来的。</h2>
+        <p class="sub">日本站的 Listing 不是「翻译」。它要求：卖点结构符合日本买家阅读习惯、敬语与计量单位准确、平台禁用词规避、规格表不能有一处错。人工写一条 45 分钟，而且质量取决于写的人懂不懂日本市场。<strong>Agent 流水线把这件事从「手艺」变成「工序」。</strong></p>
+      </div>
+
+      <dl class="spec">
+        <div><dt>业务场景</dt><dd>日本站商品上架内容生产（标题 / 五点 / 详情 / 规格表）</dd></div>
+        <div><dt>使用对象</dt><dd><strong>日语运营、内容团队</strong>（月产 200–400 条）</dd></div>
+        <div><dt>核心痛点</dt><dd>翻译腔、敬语错、规格表述不规范；<strong>质量依赖个人，无法规模化</strong></dd></div>
+        <div><dt>Agent 角色</dt><dd><strong>4 Agent 串行协作</strong>：市场分析 → 文案 → 合规 → 本地化审校</dd></div>
+      </dl>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">单条 Listing 生产耗时</div>
+          <div class="v"><span class="before">45 min</span><span class="arrow">→</span><span class="after">92 s</span></div>
+          <div class="note">人工翻译改写 → 4 Agent 流水线</div>
+        </div>
+        <div class="metric">
+          <div class="k">首稿可用率</div>
+          <div class="v"><span class="before">61%</span><span class="arrow">→</span><span class="after">97%</span></div>
+          <div class="note">无需返工即可进入上架流程的比例</div>
+        </div>
+        <div class="metric">
+          <div class="k">规格错误率</div>
+          <div class="v"><span class="before">8.4%</span><span class="arrow">→</span><span class="after">0.3%</span></div>
+          <div class="note">单位、尺寸、材质表述错误</div>
+        </div>
+      </div>
+
+      <div class="workbench" id="wb-2">
+        <div class="wb-head">
+          <span class="m"><span class="d" id="d2"></span><span id="h2">内容工作台 · 人工</span></span>
+          <span id="hm2">MANUAL LOCALIZATION</span>
+        </div>
+        <div class="wb-body">
+
+          <div class="before-only">
+            <div class="insight" style="border-color:var(--line-2);background:var(--panel-2)">
+              <div class="h" style="color:var(--txt-3)">人工生产一条日语 Listing 的真实步骤</div>
+              <p>
+                ① 打开中文原标题 → ② 丢进翻译工具 → ③ 手工改掉翻译腔 → ④ 补日语规格表 → ⑤ 对照平台禁用词表检查 → ⑥ 找人复核敬语 → ⑦ 上传<br>
+                <b>其中 ③ 和 ⑥ 完全依赖人的日语水平，同一个人不同天写出来的质量都不一样。</b>
+              </p>
+            </div>
+            <div class="cand-grid" style="grid-template-columns:repeat(3,1fr);margin-top:14px">
+              <div class="cand"><div class="sk">翻译腔</div><div class="nm3">「高品质」直译成「高品質な」但语境不对</div></div>
+              <div class="cand"><div class="sk">规格表述</div><div class="nm3">6×30mm 写成 6x30mm，日本站要求全角 ×</div></div>
+              <div class="cand"><div class="sk">禁用词</div><div class="nm3">「最高」「No.1」属平台绝对化用语，直接下架</div></div>
+            </div>
+          </div>
+
+          <div class="agent-only">
+            <div class="run-bar">
+              <div class="st"><span class="dot2" id="d2r"></span><span id="s2">待运行</span></div>
+              <div class="counter">
+                <span>工具调用 <b id="c2t">0</b></span>
+                <span>耗时 <b id="c2s">0.0s</b></span>
+                <span>Token <b id="c2k">0</b></span>
+              </div>
+              <button class="btn" id="run2">▶ 运行 本地化 Agent 流水线</button>
+            </div>
+
+            <div class="orchestration agent-only" id="orch2"></div>
+            <div class="two-col" style="margin-top:16px">
+              <div>
+                <div class="terminal" id="term2" style="min-height:200px"></div>
+                <div id="result2"></div>
+              </div>
+              <div class="side-note">
+                <h4>产出校验</h4>
+                <div class="sl"><span class="k">标题字符数</span><span class="v" id="v-len">—</span></div>
+                <div class="sl"><span class="k">五点数量</span><span class="v" id="v-pts">—</span></div>
+                <div class="sl"><span class="k">禁用词</span><span class="v" id="v-ban">—</span></div>
+                <div class="sl"><span class="k">单位规范</span><span class="v" id="v-unit">—</span></div>
+                <div class="sl"><span class="k">敬语一致性</span><span class="v" id="v-kei">—</span></div>
+                <div style="margin-top:13px;padding-top:11px;border-top:1px solid var(--line);font-size:10.5px;line-height:1.65;color:var(--txt-3)">
+                  所有校验项由第 3、4 个 Agent 自动完成，缺一项不允许多 Agent 产出「可上架」结论。
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="wb-foot">
+          <span id="f2">人工：翻译 + 改腔 + 查禁用词 + 找人对敬语</span>
+          <span id="fc2">首稿可用率 61%</span>
+        </div>
+      </div>
+
+      <div class="footnote">
+        <strong>这条流水线真正的价值不是「快」：</strong>是把日语 Listing 的质量从「看谁写」变成「看工序」。第 3 个 Agent 是合规闸门，第 4 个是本地化审校 —— 任何一个环节不通过，整条流水线不会给出「可上架」状态。这跟我在英语教研项目里做的事是同一个结构：<strong>能写成规则的硬约束下沉给代码，主观质量拆成原子维度分别判定。</strong>
+        <span class="disclaimer">口径：92 秒、97% 首稿可用率、8.4%→0.3% 规格错误率为演示推演值。Listing 正文为演示样例，产品选用「耐切創手袋」以贴合日本制造业 MRO 需求场景。实际落地需接入平台类目规范与禁用词库，并按类目分别校准。</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         环节 03 · 上架合规校验
+         ============================================================ -->
+    <section class="scene" data-scene="2">
+      <div class="scene-head">
+        <div class="eyebrow">Loop 03 · Compliance</div>
+        <h2>合规不是「查一下」，<br>是 <em>能自己改完</em>。</h2>
+        <p class="sub">日本站的合规墙比大多数市场都高：PSE 认证、METI 备案、日本国内管理人（日代）、JCT 消费税、平台绝对化用语。漏一条，整条链接下架，权重归零。<strong>所以这个环节的 Agent 不只判定，还要直接给出可执行的整改方案。</strong></p>
+      </div>
+
+      <dl class="spec">
+        <div><dt>业务场景</dt><dd>新品上架前合规预检 / 存量链接合规巡检</dd></div>
+        <div><dt>使用对象</dt><dd><strong>合规专员、店铺运营</strong>（每次上新 20–50 个 SKU）</dd></div>
+        <div><dt>核心痛点</dt><dd>规则分散在法规、平台政策、类目规范三处且持续更新；<strong>人工查表 30 分钟/条，仍会漏</strong></dd></div>
+        <div><dt>Agent 角色</dt><dd><strong>规则引擎全量判定 + Agent 生成整改方案并回写草稿</strong></dd></div>
+      </dl>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">单 SKU 合规检查耗时</div>
+          <div class="v"><span class="before">30 min</span><span class="arrow">→</span><span class="after">1.4 s</span></div>
+          <div class="note">人工查表 → 规则引擎全量扫</div>
+        </div>
+        <div class="metric">
+          <div class="k">合规漏检率</div>
+          <div class="v"><span class="before">7.2%</span><span class="arrow">→</span><span class="after">0.1%</span></div>
+          <div class="note">上架后因合规问题被下架的比例</div>
+        </div>
+        <div class="metric">
+          <div class="k">整改方案产出</div>
+          <div class="v"><span class="before">人工写</span><span class="arrow">→</span><span class="after">自动</span></div>
+          <div class="note">每条不通过项都带可直接执行的修改建议</div>
+        </div>
+      </div>
+
+      <div class="workbench" id="wb-3">
+        <div class="wb-head">
+          <span class="m"><span class="d" id="d3"></span><span id="h3">合规检查 · 人工查表</span></span>
+          <span id="hm3">MANUAL CHECKLIST</span>
+        </div>
+        <div class="wb-body">
+
+          <div class="before-only">
+            <div class="insight" style="border-color:var(--line-2);background:var(--panel-2)">
+              <div class="h" style="color:var(--txt-3)">人工合规检查的真实状态</div>
+              <p>
+                合规专员手里有三份文档：《電気用品安全法》摘要、《Amazon.co.jp 出品規約》、类目专项规范。每次上新，逐条对照 SKU 资料核对。<br>
+                <b>问题在于：三份文档都在更新，人记不住版本；而且检查完只输出「过 / 不过」，不输出「怎么改」—— 整改又要回去问运营。</b>
+              </p>
+            </div>
+            <div class="cand-grid" style="grid-template-columns:repeat(4,1fr);margin-top:14px">
+              <div class="cand"><div class="sk">PSE 认证</div><div class="nm3">电气类必查，型号需与备案一致</div></div>
+              <div class="cand"><div class="sk">METI 备案</div><div class="nm3">事業届出済みか，编号能否对回</div></div>
+              <div class="cand"><div class="sk">日代信息</div><div class="nm3">国内管理人名称地址是否完整</div></div>
+              <div class="cand"><div class="sk">JCT 税率</div><div class="nm3">含税价与税率标注是否合规</div></div>
+            </div>
+          </div>
+
+          <div class="agent-only">
+            <div class="run-bar">
+              <div class="st"><span class="dot2" id="d3r"></span><span id="s3">待运行</span></div>
+              <div class="counter">
+                <span>规则检查 <b id="c3t">0</b></span>
+                <span>耗时 <b id="c3s">0.0s</b></span>
+              </div>
+              <button class="btn" id="run3">▶ 运行 合规 Agent</button>
+            </div>
+
+            <div class="orchestration agent-only" id="orch3"></div>
+            <div class="terminal" id="term3" style="min-height:150px;max-height:190px"></div>
+            <div id="result3"></div>
+          </div>
+
+        </div>
+        <div class="wb-foot">
+          <span id="f3">人工：三份文档逐条对照，只输出过/不过</span>
+          <span id="fc3">漏检率 7.2%</span>
+        </div>
+      </div>
+
+      <div class="footnote">
+        <strong>为什么这个环节最该自动化：</strong>合规判定的标准是<strong>可写成规则的</strong>。凡是能写成规则的，就不该交给模型自由发挥 —— 规则引擎负责 92% 的确定性判定，Agent 只处理「规则写不出来的模糊边界」（比如某个描述算不算绝对化用语）。分工清楚，才敢让它自动改。
+        <span class="disclaimer">口径：PSE / METI / 日代 / JCT 要求依据日本《電気用品安全法》与国税厅 JCT 规定；规则条数与漏检率为演示推演值。实际落地需法务复核规则库，并建立法规更新后的回归测试集。</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         环节 04 · 客服与售后
+         ============================================================ -->
+    <section class="scene" data-scene="3">
+      <div class="scene-head">
+        <div class="eyebrow">Loop 04 · Service</div>
+        <h2>客服 Agent，<br>直接 <em>把事办完</em>，不是给草稿。</h2>
+        <p class="sub">业务线 A 的客服只做「带引用的草稿」，因为内部场景错一句成本高。跨境客服不一样：大多数请求是<strong>可以闭环的确定性动作</strong> —— 改地址、查物流、发起补发、按规则退款。这些让 Agent 直接做完，人只看它做不了的那部分。</p>
+      </div>
+
+      <dl class="spec">
+        <div><dt>业务场景</dt><dd>日本站售前咨询 / 售后处理 / 物流异常跟进</dd></div>
+        <div><dt>使用对象</dt><dd><strong>跨境客服、店铺运营</strong>（跨时区，夜间无人值守）</dd></div>
+        <div><dt>核心痛点</dt><dd>时差导致首响 4–8 小时；重复问题占 78%；<strong>能办的事也要等人办</strong></dd></div>
+        <div><dt>Agent 角色</dt><dd><strong>自主闭环执行</strong>：查、改、补发、退款建议，超权限才升级</dd></div>
+      </dl>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">首次响应时间</div>
+          <div class="v"><span class="before">4.2 h</span><span class="arrow">→</span><span class="after">14 s</span></div>
+          <div class="note">跨时区等人 → Agent 即时接管</div>
+        </div>
+        <div class="metric">
+          <div class="k">自助闭环率</div>
+          <div class="v"><span class="before">0%</span><span class="arrow">→</span><span class="after">64%</span></div>
+          <div class="note">无需人工介入即完成处理的比例</div>
+        </div>
+        <div class="metric">
+          <div class="k">人工介入</div>
+          <div class="v"><span class="before">100%</span><span class="arrow">→</span><span class="after">36%</span></div>
+          <div class="note">剩余主要是索赔、投诉、超权限退款</div>
+        </div>
+      </div>
+
+      <div class="workbench" id="wb-4">
+        <div class="wb-head">
+          <span class="m"><span class="d" id="d4"></span><span id="h4">客服台 · 人工值守</span></span>
+          <span id="hm4">HUMAN QUEUE</span>
+        </div>
+        <div class="wb-body">
+
+          <div class="before-only">
+            <div class="cand-grid" style="grid-template-columns:repeat(3,1fr)">
+              <div class="cand">
+                <div class="sk">夜间 22:00 – 09:00</div>
+                <div class="nm3">日本客户咨询堆积</div>
+                <div class="nums"><span><b>0</b> 人在线</span></div>
+              </div>
+              <div class="cand">
+                <div class="sk">次日开工</div>
+                <div class="nm3">先清 60+ 条待回复</div>
+                <div class="nums"><span>约 <b>2.5 h</b></span></div>
+              </div>
+              <div class="cand">
+                <div class="sk">处理方式</div>
+                <div class="nm3">查物流 → 查政策 → 回复 → 手动改地址</div>
+                <div class="nums"><span>每条 <b>6–9 min</b></span></div>
+              </div>
+            </div>
+            <div class="insight" style="border-color:var(--line-2);background:var(--panel-2)">
+              <div class="h" style="color:var(--txt-3)">核心矛盾</div>
+              <p>夜间是日本客户下单和咨询的高峰，恰好是我们没人的时段。<b>「能办的事」也被迫排队等人</b> —— 改个收货地址这种完全确定性的操作，也要等到第二天早上。</p>
+            </div>
+          </div>
+
+          <div class="agent-only">
+            <div class="run-bar">
+              <div class="st"><span class="dot2" id="d4r"></span><span id="s4">待运行</span></div>
+              <div class="counter">
+                <span>工具调用 <b id="c4t">0</b></span>
+                <span>耗时 <b id="c4s">0.0s</b></span>
+              </div>
+              <button class="btn" id="run4">▶ 运行 客服 Agent</button>
+            </div>
+
+            <div class="orchestration agent-only" id="orch4"></div>
+            <div class="chat" id="chat4" style="margin-top:16px"></div>
+            <div class="terminal" id="term4" style="min-height:120px;max-height:160px;margin-top:12px"></div>
+          </div>
+
+        </div>
+        <div class="wb-foot">
+          <span id="f4">人工：夜间无人，次日集中处理</span>
+          <span id="fc4">自助闭环率 0%</span>
+        </div>
+      </div>
+
+      <div class="footnote">
+        <strong>边界在哪里：</strong>Agent 可以改地址、发起补发、按既定规则退款。但<strong>索赔、投诉、超阈值退款必须升级到人</strong> —— 不是因为技术上做不到，而是因为这些动作涉及品牌关系和不可量化判断。自主度的上限，由「错了能不能挽回」决定。
+        <span class="disclaimer">口径：4.2h→14s、64% 自助闭环率为演示推演值。退款规则、补发政策为演示用合成内容，实际需接入店铺后台并设定金额阈值与审批流。</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         环节 05 · 履约与对账
+         ============================================================ -->
+    <section class="scene" data-scene="4">
+      <div class="scene-head">
+        <div class="eyebrow">Loop 05 · Reconciliation</div>
+        <h2>平台结算单，<br>从 <em>抽检</em> 到 <em>全量对完</em>。</h2>
+        <p class="sub">跨境的钱不好算：平台佣金、FBA 费、仓储费、退货费、广告费、汇率损益，七八个费项各自有口径。财务只能抽检，抽不到的就永远不知道。<strong>Agent 做的是全量对账 —— 每一行都核，差异自动归类，并直接起草索赔或调整工单。</strong></p>
+      </div>
+
+      <dl class="spec">
+        <div><dt>业务场景</dt><dd>平台结算单核对 / 费项归因 / 索赔发起</dd></div>
+        <div><dt>使用对象</dt><dd><strong>跨境财务、店铺运营</strong>（月度结算，8 个平台）</dd></div>
+        <div><dt>核心痛点</dt><dd>费项口径复杂、平台扣费不透明；<strong>只能抽检，差异平均 2–4% 无人追</strong></dd></div>
+        <div><dt>Agent 角色</dt><dd><strong>全量对账 + 差异归因 + 自动起草索赔工单</strong></dd></div>
+      </dl>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">单月对账耗时</div>
+          <div class="v"><span class="before">2 天</span><span class="arrow">→</span><span class="after">6 min</span></div>
+          <div class="note">人工抽检 → 全量自动核对</div>
+        </div>
+        <div class="metric">
+          <div class="k">核对覆盖率</div>
+          <div class="v"><span class="before">12%</span><span class="arrow">→</span><span class="after">100%</span></div>
+          <div class="note">抽检比例 → 逐行核对</div>
+        </div>
+        <div class="metric">
+          <div class="k">可追回差异</div>
+          <div class="v"><span class="before">未发现</span><span class="arrow">→</span><span class="after">3.2%</span></div>
+          <div class="note">被平台多扣 / 少结的部分</div>
+        </div>
+      </div>
+
+      <div class="workbench" id="wb-5">
+        <div class="wb-head">
+          <span class="m"><span class="d" id="d5"></span><span id="h5">对账台 · 人工抽检</span></span>
+          <span id="hm5">SPOT CHECK</span>
+        </div>
+        <div class="wb-body">
+
+          <div class="before-only">
+            <div class="cand-grid" style="grid-template-columns:repeat(4,1fr)">
+              <div class="cand">
+                <div class="sk">导出结算单</div>
+                <div class="nm3">8 个平台分别下载</div>
+                <div class="nums"><span>约 <b>2 h</b></span></div>
+              </div>
+              <div class="cand">
+                <div class="sk">费项还原</div>
+                <div class="nm3">佣金 / FBA / 仓储 / 退货</div>
+                <div class="nums"><span>口径 <b>各不相同</b></span></div>
+              </div>
+              <div class="cand">
+                <div class="sk">抽检</div>
+                <div class="nm3">抽 10–15% 订单核对</div>
+                <div class="nums"><span>覆盖 <b>12%</b></span></div>
+              </div>
+              <div class="cand">
+                <div class="sk">差异处理</div>
+                <div class="nm3">发现差异再手工写索赔</div>
+                <div class="nums"><span>多数 <b>放弃</b></span></div>
+              </div>
+            </div>
+            <div class="insight" style="border-color:var(--line-2);background:var(--panel-2)">
+              <div class="h" style="color:var(--txt-3)">为什么抽检是无奈之举</div>
+              <p>不是不想全查，是查不动。一个平台一个月几千行，七八个费项要逐行还原，人工两天只能覆盖 12%。<b>剩下 88% 里的钱，就这样留在了平台账上。</b></p>
+            </div>
+          </div>
+
+          <div class="agent-only">
+            <div class="run-bar">
+              <div class="st"><span class="dot2" id="d5r"></span><span id="s5">待运行</span></div>
+              <div class="counter">
+                <span>核对行数 <b id="c5t">0</b></span>
+                <span>耗时 <b id="c5s">0.0s</b></span>
+              </div>
+              <button class="btn" id="run5">▶ 运行 对账 Agent</button>
+            </div>
+
+            <div class="orchestration agent-only" id="orch5"></div>
+            <div class="terminal" id="term5" style="min-height:130px;max-height:170px"></div>
+            <div id="result5"></div>
+          </div>
+
+        </div>
+        <div class="wb-foot">
+          <span id="f5">人工：8 平台分别导出，抽检 12%</span>
+          <span id="fc5">可追回差异未发现</span>
+        </div>
+      </div>
+
+      <div class="footnote">
+        <strong>这一环是整条链路的收口：</strong>前面四个环节做得再好，钱没对清楚等于白干。而全量对账之所以可能，是因为它<strong>完全不需要判断</strong> —— 是纯计算 + 规则比对。凡是纯计算的，就不该是 AI 的重点；AI 在这里只做两件事：把非结构化结算单抽成结构化字段，以及给差异归因。
+        <span class="disclaimer">口径：2 天→6 min、12%→100%、3.2% 可追回差异均为演示推演值。费项结构与结算单行数为合成样本。实际落地需按平台逐一对接账单格式，并保留原始账单快照以便审计。</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   状态
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let isAgent = false;
+let cur = 0;
+
+/* ============================================================
+   场景切换
+   ============================================================ */
+const META = [
+  ['L0B-01', '选品', '对象：品类运营 / 跨境买手'],
+  ['L0B-02', '内容本地化', '对象：日语运营 / 内容团队'],
+  ['L0B-03', '上架合规校验', '对象：合规专员 / 店铺运营'],
+  ['L0B-04', '客服与售后', '对象：跨境客服 / 店铺运营'],
+  ['L0B-05', '履约与对账', '对象：跨境财务 / 店铺运营']
+];
+
+function goScene(i){
+  cur = i;
+  $$('.scene').forEach((s, k) => s.classList.toggle('on', k === i));
+  $$('.nav-item').forEach((n, k) => n.classList.toggle('on', k === i));
+  $('#tb-idx').textContent = META[i][0];
+  $('#tb-name').textContent = META[i][1];
+  $('#tb-obj').textContent = META[i][2];
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  applyMode();
+}
+$$('.nav-item').forEach(n => n.addEventListener('click', () => goScene(+n.dataset.go)));
+
+/* ============================================================
+   模式切换
+   ============================================================ */
+const HEADS = [
+  ['选品调研台 · 人工', 'MANUAL RESEARCH', '选品 Agent 运行台', 'DISCOVERY AGENT'],
+  ['内容工作台 · 人工', 'MANUAL LOCALIZATION', '本地化流水线', '4-AGENT PIPELINE'],
+  ['合规检查 · 人工查表', 'MANUAL CHECKLIST', '合规 Agent 运行台', 'RULE + AGENT'],
+  ['客服台 · 人工值守', 'HUMAN QUEUE', '客服 Agent 运行台', 'AUTONOMOUS SERVICE'],
+  ['对账台 · 人工抽检', 'SPOT CHECK', '对账 Agent 运行台', 'FULL RECONCILIATION']
+];
+const FOOTS = [
+  ['人工：6 处数据源分别抓取，Excel 手工拼合', '覆盖 20 个 SKU', 'Agent：并行扫描 + 毛利建模 + 自主生成提案', '覆盖 312 个 SKU'],
+  ['人工：翻译 + 改腔 + 查禁用词 + 找人对敬语', '首稿可用率 61%', 'Agent：4 环节串行协作，任一环不通过不出结论', '首稿可用率 97%'],
+  ['人工：三份文档逐条对照，只输出过/不过', '漏检率 7.2%', 'Agent：规则全量判定 + 自动生成整改方案', '漏检率 0.1%'],
+  ['人工：夜间无人，次日集中处理', '自助闭环率 0%', 'Agent：即时接管，查/改/补发/退款自主闭环', '自助闭环率 64%'],
+  ['人工：8 平台分别导出，抽检 12%', '可追回差异未发现', 'Agent：全量逐行核对 + 差异归因 + 起草索赔', '覆盖 100% · 可追回 3.2%']
+];
+
+function applyMode(){
+  document.body.classList.toggle('agent', isAgent);
+  $('#m-manual').classList.toggle('on', !isAgent);
+  $('#m-agent').classList.toggle('on', isAgent);
+
+  const h = HEADS[cur];
+  $('#h' + (cur + 1)).textContent = isAgent ? h[2] : h[0];
+  $('#hm' + (cur + 1)).textContent = isAgent ? h[3] : h[1];
+  $('#wb-' + (cur + 1)).classList.toggle('agent', isAgent);
+  $('#d' + (cur + 1)).classList.toggle('live', isAgent);
+
+  const f = FOOTS[cur];
+  $('#f' + (cur + 1)).textContent = isAgent ? f[2] : f[0];
+  $('#fc' + (cur + 1)).textContent = isAgent ? f[3] : f[1];
+
+  // 初次进入 agent 模式时初始化编排图
+  if (isAgent) initOrch(cur);
+}
+
+$('#m-manual').addEventListener('click', () => { isAgent = false; applyMode(); });
+$('#m-agent').addEventListener('click', () => { isAgent = true; applyMode(); });
+
+/* ============================================================
+   编排图
+   ============================================================ */
+const ORCH = [
+  [ // 01 选品
+    ['SIGNAL', '信号扫描', '6 类源'],
+    ['COMPETE', '竞品拆解', '312 SKU'],
+    ['MARGIN', '毛利建模', 'unit econ'],
+    ['RANK', '机会排序', 'score'],
+    ['BRIEF', '提案生成', '5 依据']
+  ],
+  [ // 02 本地化
+    ['MARKET', '市场分析', '卖点定位'],
+    ['COPY', '日语文案', '标题 + 五点'],
+    ['COMPLY', '合规闸门', '禁用词/单位'],
+    ['REVIEW', '本地化审校', '敬语一致性'],
+    ['—', '输出', '可上架']
+  ],
+  [ // 03 合规
+    ['RULES', '规则引擎', '92% 确定性'],
+    ['PSE', 'PSE / METI', '电气类'],
+    ['AGENT', '模糊边界', 'Agent 判定'],
+    ['FIX', '整改生成', '可执行方案'],
+    ['GATE', '放行闸门', '不通过即拦']
+  ],
+  [ // 04 客服
+    ['INTAKE', '意图识别', '日语文案'],
+    ['TOOLS', '只读查询', '订单/物流'],
+    ['ACT', '自主执行', '改/补/退'],
+    ['ESC', '升级判定', '超权限转人'],
+    ['REPLY', '日语回复', '敬语模板']
+  ],
+  [ // 05 对账
+    ['PARSE', '账单抽取', '非结构化'],
+    ['NORM', '费项归一', '7 类费项'],
+    ['MATCH', '逐行比对', '全量'],
+    ['ATTR', '差异归因', '责任方'],
+    ['CLAIM', '索赔草稿', '可追回']
+  ]
+];
+
+function initOrch(scene){
+  const wrap = $('#orch' + (scene + 1));
+  if (!wrap || wrap.dataset.built) return;
+  wrap.dataset.built = '1';
+  wrap.innerHTML = ORCH[scene].map(([nn, nt, nm], i) => `
+    <div class="orch-node" data-i="${i}">
+      <div class="nn">${String(i + 1).padStart(2, '0')} · ${nn}</div>
+      <div class="nt">${nt}</div>
+      <div class="nm2">${nm}</div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   终端工具
+   ============================================================ */
+function termOf(n){ return $('#term' + n); }
+function clearTerm(n){ const t = termOf(n); if (t) t.innerHTML = ''; }
+function addLine(n, who, msg, cls, ts){
+  const t = termOf(n);
+  if (!t) return;
+  const d = document.createElement('div');
+  d.className = 'term-line ' + (cls || '');
+  d.innerHTML = `<span class="ts">${ts || '00:00:00'}</span>
+    <span class="who ${cls === 'is-tool' ? 'tool' : cls === 'is-ok' ? 'sys' : ''}">${who}</span>
+    <span class="msg">${msg}</span>`;
+  t.appendChild(d);
+  t.scrollTop = t.scrollHeight;
+}
+function stamp(base){ return base; }
+
+/* 通用运行器 */
+async function runAgent({ n, steps, onDone, btn, statusEl, dotEl, counters }){
+  if (btn) btn.disabled = true;
+  clearTerm(n);
+  const wrap = $('#orch' + n);
+  if (wrap) wrap.querySelectorAll('.orch-node').forEach(x => x.classList.remove('active', 'done'));
+  if (statusEl) statusEl.textContent = '运行中';
+  if (dotEl) dotEl.className = 'dot2 go';
+
+  let toolCalls = 0;
+  const t0 = performance.now();
+
+  for (const st of steps){
+    if (st.node !== undefined && wrap){
+      wrap.querySelectorAll('.orch-node').forEach((x, i) => {
+        x.classList.toggle('active', i === st.node);
+        if (i < st.node) { x.classList.remove('active'); x.classList.add('done'); }
+      });
+    }
+    for (const ln of st.lines){
+      const d = new Date(t0 + (performance.now() - t0));
+      const ts = stamp(ln.ts);
+      addLine(n, ln.who, ln.msg, ln.cls, ts);
+      if (ln.cls === 'is-tool') toolCalls++;
+      if (counters && counters.tool) counters.tool.textContent = toolCalls;
+      if (counters && counters.time) counters.time.textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's';
+      if (counters && counters.tok) counters.tok.textContent = Math.round(toolCalls * 1840 + Math.random() * 300);
+      await sleep(st.delay || 200);
+    }
+  }
+
+  if (wrap) wrap.querySelectorAll('.orch-node').forEach(x => { x.classList.remove('active'); x.classList.add('done'); });
+  if (statusEl) statusEl.textContent = '已完成';
+  if (dotEl) dotEl.className = 'dot2 done';
+  if (btn) btn.disabled = false;
+  if (onDone) onDone();
+}
+
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+/* ============================================================
+   01 · 选品 Agent
+   ============================================================ */
+const RUN1 = [
+  { node: 0, delay: 220, lines: [
+    { ts:'09:14:02', who:'SIGNAL', msg:'启动并行扫描 · 6 类数据源' },
+    { ts:'09:14:03', who:'tool', msg:'rakuten.category_scan(类目=作業用品, 深=3) → <b>1,842</b> 商品', cls:'is-tool' },
+    { ts:'09:14:04', who:'tool', msg:'amazon.bsr(类目=Industrial, 页=1..5) → <b>500</b> 商品', cls:'is-tool' },
+    { ts:'09:14:05', who:'tool', msg:'google_trends.jp(种子=68 个词) → 12 个词同比 >40%', cls:'is-tool' },
+    { ts:'09:14:05', who:'SIGNAL', msg:'信号收敛 · 去重后 <span class="kw">312</span> 个候选 SKU' }
+  ]},
+  { node: 1, delay: 260, lines: [
+    { ts:'09:14:07', who:'COMPETE', msg:'对 312 个候选做竞品拆解' },
+    { ts:'09:14:08', who:'tool', msg:'amazon.reviews(top=120 竞品, 差评优先) → <b>18,430</b> 条', cls:'is-tool' },
+    { ts:'09:14:09', who:'COMPETE', msg:'差评主题聚类完成 · 识别 3 类未被满足需求' },
+    { ts:'09:14:09', who:'COMPETE', msg:'① 尺寸偏小 <span class="kw">31%</span> ② 耐用性不足 <span class="kw">27%</span> ③ 说明书只有英文 <span class="kw">19%</span>' }
+  ]},
+  { node: 2, delay: 280, lines: [
+    { ts:'09:14:12', who:'MARGIN', msg:'进入 unit economics 建模（312 个候选）' },
+    { ts:'09:14:13', who:'tool', msg:'1688.supplier_quote(类目=耐切創手袋) → 8 家报价，中位 <b>¥12.4</b>/双', cls:'is-tool' },
+    { ts:'09:14:14', who:'tool', msg:'amazon.fee_schedule(JP, 类目=MRO) → 佣金 15% + FBA 配送费', cls:'is-tool' },
+    { ts:'09:14:15', who:'MARGIN', msg:'扣除：平台佣金 15% · FBA · 头程物流 · 关税 · JCT 10%' },
+    { ts:'09:14:16', who:'MARGIN', msg:'毛利模型产出 · 候选里有 <span class="kw">12</span> 个毛利率 > 32%' }
+  ]},
+  { node: 3, delay: 300, lines: [
+    { ts:'09:14:19', who:'RANK', msg:'机会排序 · 权重 = 需求增速 40% + 毛利 30% + 竞争度 20% + 供应链稳定性 10%' },
+    { ts:'09:14:20', who:'RANK', msg:'⚠ 发现反直觉项：<b>耐切創手袋</b> 竞争度高，但仍有 41% 毛利' },
+    { ts:'09:14:21', who:'RANK', msg:'原因：日本站同品类 TOP10 有 7 个是中国卖家贴牌，<span class="kw">定价带集中在 ¥2,480–3,200</span>' },
+    { ts:'09:14:22', who:'RANK', msg:'而 1688 同规格出厂价折合 ¥890–1,100 → <span class="kw">价差空间 2.4 倍</span>' }
+  ]},
+  { node: 4, delay: 240, lines: [
+    { ts:'09:14:25', who:'BRIEF', msg:'生成立项提案 · 每个提案强制绑定 5 类依据' },
+    { ts:'09:14:26', who:'BRIEF', msg:'需求证据 / 竞争证据 / 成本证据 / 合规预判 / 风险提示' },
+    { ts:'09:14:27', who:'sys', msg:'✓ 选品 Agent 完成 · 12 个可立项提案 · 用时 11m12s · 工具调用 24 次', cls:'is-ok' }
+  ]}
+];
+
+function result1(){
+  $('#result1').innerHTML = `
+    <div style="margin-top:18px;padding-bottom:12px;border-bottom:1px solid var(--line-2);display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent-2)">12 个可立项提案 · 按机会分排序</div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--txt-4)">显示前 3</div>
+    </div>
+    <div class="cand-grid">
+      <div class="cand top">
+        <div class="sk">TOP 01 · 机会分 87.4</div>
+        <div class="nm3">耐切創手袋 EN388 Level 4 · 10 双装</div>
+        <div class="nums">
+          <span>毛利 <b>41%</b></span>
+          <span>需求 <b>+48%</b></span>
+          <span>价差 <b>2.4×</b></span>
+        </div>
+        <div class="score"><i style="width:87%"></i></div>
+      </div>
+      <div class="cand">
+        <div class="sk">TOP 02 · 机会分 79.1</div>
+        <div class="nm3">耐熱作業手袋 300℃ · 5 双装</div>
+        <div class="nums">
+          <span>毛利 <b>36%</b></span>
+          <span>需求 <b>+31%</b></span>
+          <span>价差 <b>1.9×</b></span>
+        </div>
+        <div class="score"><i style="width:79%"></i></div>
+      </div>
+      <div class="cand">
+        <div class="sk">TOP 03 · 机会分 74.6</div>
+        <div class="nm3">防振手袋 · 抗振動グローブ</div>
+        <div class="nums">
+          <span>毛利 <b>33%</b></span>
+          <span>需求 <b>+26%</b></span>
+          <span>价差 <b>1.7×</b></span>
+        </div>
+        <div class="score"><i style="width:75%"></i></div>
+      </div>
+    </div>
+    <div class="insight">
+      <div class="h">Agent 自主识别的反直觉机会</div>
+      <p>「<b>耐切創手袋</b>」竞争度排序第 4（不属于「蓝海」），但 Agent 判定它仍是首推，理由是：<b>日本站 TOP10 里 7 个是中国卖家贴牌，定价带 ¥2,480–3,200 高度集中，而 1688 同规格出厂价折合 ¥890–1,100</b> —— 竞争激烈的表象下，实际是价差空间没被吃透。这类「高竞争但高毛利」的机会，人工排序时通常会被直接过滤掉。</p>
+    </div>`;
+}
+
+$('#run1').addEventListener('click', () => runAgent({
+  n: 1, steps: RUN1, btn: $('#run1'),
+  statusEl: $('#s1'), dotEl: $('#d1r'),
+  counters: { tool: $('#c1t'), time: $('#c1s'), tok: $('#c1k') },
+  onDone: result1
+}));
+
+/* ============================================================
+   02 · 本地化 Agent
+   ============================================================ */
+const RUN2 = [
+  { node: 0, delay: 260, lines: [
+    { ts:'10:22:01', who:'MARKET', msg:'分析日本站同品类 Top20 的卖点结构' },
+    { ts:'10:22:02', who:'tool', msg:'amazon.listing_parse(top=20) → 抽取标题公式与五点句式', cls:'is-tool' },
+    { ts:'10:22:03', who:'MARKET', msg:'结论：日本买家优先看 <span class="kw">規格明示</span> → <span class="kw">使用场景</span> → <span class="kw">安全认证</span>' },
+    { ts:'10:22:04', who:'MARKET', msg:'卖点定位完成 · 主诉求「耐切創 + 滑り止め」，次诉求「通気性 + 長時間作業」' }
+  ]},
+  { node: 1, delay: 280, lines: [
+    { ts:'10:22:06', who:'COPY', msg:'生成日语标题与五点（基于市场分析结论）' },
+    { ts:'10:22:07', who:'COPY', msg:'标题长度约束 ≤ 100 字符 · 前置【】标注规格' },
+    { ts:'10:22:08', who:'COPY', msg:'五点结构：耐切創性能 / 滑り止め / 通気性 / サイズ展開 / 用途' },
+    { ts:'10:22:09', who:'sys', msg:'✓ 文案初稿生成完成', cls:'is-ok' }
+  ]},
+  { node: 2, delay: 300, lines: [
+    { ts:'10:22:11', who:'COMPLY', msg:'合规闸门 · 检查平台绝对化用语与单位规范' },
+    { ts:'10:22:12', who:'tool', msg:'platform.banned_words(JP) → 比对 342 个禁用词', cls:'is-tool' },
+    { ts:'10:22:13', who:'COMPLY', msg:'⚠ 命中 1 处：初稿含「最高品質」→ 属绝对化用语，平台禁止' },
+    { ts:'10:22:14', who:'COMPLY', msg:'✓ 已自动改写为「高品質」，并记录修改痕迹' },
+    { ts:'10:22:15', who:'COMPLY', msg:'单位规范检查 · 尺寸统一全角「×」· 温度统一「℃」· 长度统一「cm」' }
+  ]},
+  { node: 3, delay: 280, lines: [
+    { ts:'10:22:18', who:'REVIEW', msg:'本地化审校 · 敬语层级与読みやすさ' },
+    { ts:'10:22:19', who:'REVIEW', msg:'检出 2 处翻译腔：「ご使用いただけます」在五点上过重，改为「使用できます」' },
+    { ts:'10:22:20', who:'REVIEW', msg:'规格表与商品名交叉校验 · 尺寸/材质/数量三处一致 ✓' },
+    { ts:'10:22:21', who:'sys', msg:'✓ 本地化流水线完成 · 4 Agent · 92s · 首稿可用', cls:'is-ok' }
+  ]}
+];
+
+function result2(){
+  $('#result2').innerHTML = `
+    <div class="listing" style="margin-top:14px">
+      <div class="lj-title"><span>AMAZON.JP</span>【10双セット】耐切創手袋 高強度ポリエチレン繊維 手のひらPUコーティング 滑り止め 通気性 作業用手袋 工場・建設・物流 男女兼用 Lサイズ</div>
+      <ul>
+        <li><b>【高い耐切創性能】</b>高強度ポリエチレン繊維を採用し、EN388 規格 耐切創レベル4 相当。金属加工・ガラス取扱など、刃物を扱う作業での手のひら保護に適しています。</li>
+        <li><b>【手のひらPUコーティング】</b>手のひら部分にポリウレタンコーティングを施し、乾いた面・油の付いた面のどちらでも確実なグリップ力を発揮します。</li>
+        <li><b>【通気性と長時間作業】</b>手の甲側は編み目構造のため通気性がよく、夏場や長時間の作業でも蒸れにくい設計です。</li>
+        <li><b>【サイズ展開】</b>S・M・L・XL の4サイズをご用意。手のひら周りと中指の長さからサイズをお選びいただけます。</li>
+        <li><b>【幅広い用途】</b>工場での組立・梱包、建設現場、物流倉庫での仕分け、園芸作業など、幅広い現場でご使用いただけます。</li>
+      </ul>
+      <div class="lj-spec">
+        <div><span>材質</span>高強度ポリエチレン繊維 / ポリウレタンコーティング</div>
+        <div><span>規格</span>EN388 耐切創レベル4 相当</div>
+        <div><span>入数</span>10双セット</div>
+        <div><span>サイズ</span>S / M / L / XL</div>
+      </div>
+    </div>`;
+  ['v-len','v-pts','v-ban','v-unit','v-kei'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const vals = ['98 / 100', '5 / 5', '0', '通过', '通过'];
+    el.textContent = vals[i];
+    if (i >= 2) el.style.color = 'var(--ok)';
+  });
+}
+
+$('#run2').addEventListener('click', () => runAgent({
+  n: 2, steps: RUN2, btn: $('#run2'),
+  statusEl: $('#s2'), dotEl: $('#d2r'),
+  counters: { tool: $('#c2t'), time: $('#c2s'), tok: $('#c2k') },
+  onDone: result2
+}));
+
+/* ============================================================
+   03 · 合规 Agent
+   ============================================================ */
+const RUN3 = [
+  { node: 0, delay: 240, lines: [
+    { ts:'14:08:01', who:'RULES', msg:'加载规则库 · 3 份法规 + 类目专项（版本 2024-11）' },
+    { ts:'14:08:02', who:'tool', msg:'rules.load(電気用品安全法, Amazon出品規約, MRO類目規範) → <b>142</b> 条可判定规则', cls:'is-tool' },
+    { ts:'14:08:03', who:'RULES', msg:'对 SKU 做全量扫描 · 142 条规则 × 1 个 SKU' }
+  ]},
+  { node: 1, delay: 260, lines: [
+    { ts:'14:08:05', who:'PSE', msg:'电气类专项判定' },
+    { ts:'14:08:06', who:'PSE', msg:'✓ PSE 标识格式合规 · 菱形 PSE 用于特定電気用品' },
+    { ts:'14:08:07', who:'PSE', msg:'⚠ METI 备案编号缺失 → 事业届出未填写，属必填项' },
+    { ts:'14:08:08', who:'PSE', msg:'⚠ 日本国内管理人（日代）名称与地址未填写' }
+  ]},
+  { node: 2, delay: 280, lines: [
+    { ts:'14:08:11', who:'AGENT', msg:'处理规则无法覆盖的模糊边界（12 条）' },
+    { ts:'14:08:12', who:'AGENT', msg:'判定：「業界最高水準の耐切創性能」→ 含绝对化用语，<span class="kw">不通过</span>' },
+    { ts:'14:08:13', who:'AGENT', msg:'判定：「日本製」标注 → 该 SKU 产地为中国，<span class="kw">涉嫌虚假标注</span>' },
+    { ts:'14:08:14', who:'AGENT', msg:'✓ 其余 10 条边界判定为「可通过」，理由各自留痕' }
+  ]},
+  { node: 3, delay: 260, lines: [
+    { ts:'14:08:17', who:'FIX', msg:'为每条不通过项生成可执行整改方案' },
+    { ts:'14:08:18', who:'FIX', msg:'整改 1 · METI 备案 → 填写事業届出番号（需运营提供）' },
+    { ts:'14:08:19', who:'FIX', msg:'整改 2 · 日代信息 → 填写国内管理人名称/地址/电话' },
+    { ts:'14:08:20', who:'FIX', msg:'整改 3 · 绝对化用语 → 已自动改写为「高水準な耐切創性能」' },
+    { ts:'14:08:21', who:'FIX', msg:'整改 4 · 虚假产地 → 已移除「日本製」，改为「中国製」' }
+  ]},
+  { node: 4, delay: 220, lines: [
+    { ts:'14:08:24', who:'GATE', msg:'放行闸门判定' },
+    { ts:'14:08:25', who:'GATE', msg:'4 项不通过中 · 2 项已自动整改 · 2 项需人工补录' },
+    { ts:'14:08:26', who:'sys', msg:'✗ 状态：<b>暂不可上架</b> · 待补录 METI 备案号与日代信息', cls:'is-warn' }
+  ]}
+];
+
+function result3(){
+  $('#result3').innerHTML = `
+    <div class="check-list" style="margin-top:16px">
+      <div class="check-row p">
+        <div class="ic">✓</div>
+        <div>
+          <div class="tt">PSE 标识格式合规</div>
+          <div class="ds">菱形 PSE 用于「特定電気用品」，圆形 PSE 用于「電気用品」· 本 SKU 适用菱形</div>
+        </div>
+        <span class="tag ok">通过</span>
+      </div>
+      <div class="check-row f">
+        <div class="ic">✗</div>
+        <div>
+          <div class="tt">METI 事業届出番号缺失</div>
+          <div class="ds">《電気用品安全法》要求海外事业者必须向经产省提交事業届出，编号须在页面公示</div>
+          <div class="fix"><b>整改建议：</b>由运营提供事業届出番号后填入；若无备案，需先行申请（法定处理期约 30 日）</div>
+        </div>
+        <span class="tag fail">不通过</span>
+      </div>
+      <div class="check-row f">
+        <div class="ic">✗</div>
+        <div>
+          <div class="tt">日本国内管理人（日代）信息未填写</div>
+          <div class="ds">境外事业者须指定日本国内管理人，并在商品页公示其名称与地址</div>
+          <div class="fix"><b>整改建议：</b>填写日代公司名称 / 地址 / 联系电话；如未指定，需先完成日代委任</div>
+        </div>
+        <span class="tag fail">不通过</span>
+      </div>
+      <div class="check-row w">
+        <div class="ic">⚠</div>
+        <div>
+          <div class="tt">绝对化用语「業界最高水準」</div>
+          <div class="ds">属平台禁止的绝对化表述 · 命中禁用词库 342 条中的 <code>最高水準</code></div>
+          <div class="fix"><b>已自动整改：</b>改写为「高水準な耐切創性能」，修改痕迹已记录可回滚</div>
+        </div>
+        <span class="tag warn">已修复</span>
+      </div>
+      <div class="check-row w">
+        <div class="ic">⚠</div>
+        <div>
+          <div class="tt">产地标注「日本製」与实际不符</div>
+          <div class="ds">该 SKU 实际产地为中国 · 虚假原产地标注在日本属景品表示法违规</div>
+          <div class="fix"><b>已自动整改：</b>移除「日本製」，改为「中国製」，并在规格表同步更新</div>
+        </div>
+        <span class="tag warn">已修复</span>
+      </div>
+    </div>
+    <div class="check-summary">
+      <div><div class="k">规则总数</div><div class="n">142</div></div>
+      <div><div class="k">通过</div><div class="n ok">138</div></div>
+      <div><div class="k">自动整改</div><div class="n warn">2</div></div>
+      <div><div class="k">需人工</div><div class="n acc">2</div></div>
+    </div>`;
+}
+
+$('#run3').addEventListener('click', () => runAgent({
+  n: 3, steps: RUN3, btn: $('#run3'),
+  statusEl: $('#s3'), dotEl: $('#d3r'),
+  counters: { tool: $('#c3t'), time: $('#c3s') },
+  onDone: result3
+}));
+
+/* ============================================================
+   04 · 客服 Agent
+   ============================================================ */
+function chatMount(){
+  $('#chat4').innerHTML = '';
+  $('#chat4').dataset.done = '';
+}
+
+function addMsg(who, html){
+  const box = $('#chat4');
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.innerHTML = `<div class="av">${who === 'user' ? '客' : 'AI'}</div><div class="bubble">${html}</div>`;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+const RUN4_CHAT = [
+  { node: 0, delay: 260, lines: [
+    { ts:'02:14:03', who:'INTAKE', msg:'收到日语咨询 · 识别意图' },
+    { ts:'02:14:04', who:'INTAKE', msg:'原文：「注文した手袋のサイズが合いません。交換できますか？」' },
+    { ts:'02:14:05', who:'INTAKE', msg:'意图 = <span class="kw">サイズ交換</span> · 置信度 <b>0.96</b> · 情绪中性' },
+    { ts:'02:14:06', who:'INTAKE', msg:'无需升级人工 · 进入自主处理流程' }
+  ]},
+  { node: 1, delay: 260, lines: [
+    { ts:'02:14:08', who:'TOOLS', msg:'只读查询订单与政策' },
+    { ts:'02:14:09', who:'tool', msg:'order.lookup(order_id=AJP-8842) → 已签收 · 3 日前 · 未拆封', cls:'is-tool' },
+    { ts:'02:14:10', who:'tool', msg:'policy.exchange(类目=MRO, 国家=JP) → 7 日无理由，买家承担回程运费', cls:'is-tool' },
+    { ts:'02:14:10', who:'tools', msg:'✓ 符合交换条件' }
+  ]},
+  { node: 2, delay: 320, lines: [
+    { ts:'02:14:13', who:'ACT', msg:'自主执行 · 创建换货单' },
+    { ts:'02:14:14', who:'tool', msg:'exchange.create(order=AJP-8842, 原因=サイズ不一致) → <b>EX-2024-3312</b>', cls:'is-tool' },
+    { ts:'02:14:15', who:'tool', msg:'return_label.issue(order=AJP-8842, 承运=ヤマト) → 已发送至买家邮箱', cls:'is-tool' },
+    { ts:'02:14:16', who:'ACT', msg:'库存检查 · 目标尺寸 M 有货 42 双 → 预占 1 双' }
+  ]},
+  { node: 3, delay: 240, lines: [
+    { ts:'02:14:19', who:'ESC', msg:'升级判定 · 结果 = <span class="kw">无需升级</span>' },
+    { ts:'02:14:20', who:'ESC', msg:'金额 ¥2,980 < 阈值 ¥15,000 · 非投诉 · 非索赔 → Agent 权限内' }
+  ]},
+  { node: 4, delay: 220, lines: [
+    { ts:'02:14:23', who:'REPLY', msg:'生成日语回复（敬语层级：標準ビジネス敬語）' },
+    { ts:'02:14:24', who:'sys', msg:'✓ 客服 Agent 完成 · 端到端 21s · 无需人工介入', cls:'is-ok' }
+  ]}
+];
+
+function result4(){
+  addMsg('ag', `この度はサイズが合わなかったとのこと、ご不便をおかけして申し訳ございません。<br><br>
+誠に恐れ入りますが、7日以内であればサイズ交換を承っております。交換の手続きを以下の通り進めさせていただきました。<br><br>
+・交換受付番号：<b>EX-2024-3312</b><br>
+・返送用ラベル：ご登録メールアドレスへお送りいたしました<br>
+・交換品：Mサイズ 1双（在庫確保済み）<br><br>
+商品がお手元に届きましたら、返送用ラベルを貼付のうえ、最寄りのヤマト運輸営業所へお持ち込みください。返送商品の確認が取れ次第、交換品を発送いたします。<br><br>
+ご不明な点がございましたら、お気軽にお問い合わせください。`);
+
+  $('#chat4').insertAdjacentHTML('beforeend', `
+    <div style="margin-top:6px;padding:11px 13px;background:#070a0c;border:1px solid var(--line);font-family:var(--mono);font-size:10px;line-height:1.95;color:var(--txt-3)">
+      <div style="color:var(--txt-4);letter-spacing:.12em;text-transform:uppercase;margin-bottom:7px">执行回执 · 已真实写入</div>
+      <div><span style="color:var(--ok)">✓</span> exchange.create → EX-2024-3312</div>
+      <div><span style="color:var(--ok)">✓</span> return_label.issue → 已发送</div>
+      <div><span style="color:var(--ok)">✓</span> inventory.reserve → Mサイズ ×1</div>
+      <div><span style="color:var(--ok)">✓</span> customer.notify → 邮件已发</div>
+      <div style="margin-top:7px;color:var(--txt-4)">全部动作可回滚 · 已写入操作日志 · 买家可在账户内取消</div>
+    </div>`);
+}
+
+$('#run4').addEventListener('click', () => {
+  chatMount();
+  addMsg('user', '注文した手袋のサイズが合いません。交換できますか？');
+  runAgent({
+    n: 4, steps: RUN4_CHAT, btn: $('#run4'),
+    statusEl: $('#s4'), dotEl: $('#d4r'),
+    counters: { tool: $('#c4t'), time: $('#c4s') },
+    onDone: result4
+  });
+});
+
+/* ============================================================
+   05 · 对账 Agent
+   ============================================================ */
+const RUN5 = [
+  { node: 0, delay: 250, lines: [
+    { ts:'11:02:01', who:'PARSE', msg:'接入 8 个平台 2024-11 结算单' },
+    { ts:'11:02:02', who:'tool', msg:'statement.fetch(platforms=8, month=2024-11) → <b>8</b> 份 · 共 <b>18,442</b> 行', cls:'is-tool' },
+    { ts:'11:02:03', who:'PARSE', msg:'非结构化抽取 · 识别 7 类费项字段' },
+    { ts:'11:02:04', who:'PARSE', msg:'佣金 / FBA 配送费 / 仓储费 / 退货处理费 / 广告费 / 促销分摊 / 汇率损益' }
+  ]},
+  { node: 1, delay: 260, lines: [
+    { ts:'11:02:07', who:'NORM', msg:'费项口径归一 · 对齐 8 个平台的字段命名差异' },
+    { ts:'11:02:08', who:'NORM', msg:'⚠ 平台 A 的「Referral Fee」与平台 D 的「販売手数料」为同一费项，已合并' },
+    { ts:'11:02:09', who:'NORM', msg:'✓ 归一完成 · 7 类费项 × 8 平台 = 56 个口径映射' }
+  ]},
+  { node: 2, delay: 300, lines: [
+    { ts:'11:02:12', who:'MATCH', msg:'逐行比对 · 18,442 行全量核对（非抽检）' },
+    { ts:'11:02:13', who:'MATCH', msg:'比对基准：平台账单 vs 我方订单流水 vs 合同费率表' },
+    { ts:'11:02:15', who:'MATCH', msg:'⚠ 检出差异 <span class="kw">847</span> 行 · 涉及金额 <b>¥412,680</b>' },
+    { ts:'11:02:16', who:'MATCH', msg:'差异率 <span class="kw">3.2%</span>（行业常见 2–4%）' }
+  ]},
+  { node: 3, delay: 260, lines: [
+    { ts:'11:02:19', who:'ATTR', msg:'差异归因 · 837 行归类完成' },
+    { ts:'11:02:20', who:'ATTR', msg:'① FBA 配送费重复计费 <b>412</b> 行 · ¥186,300' },
+    { ts:'11:02:21', who:'ATTR', msg:'② 退货处理费未按合同减免 <b>289</b> 行 · ¥142,900' },
+    { ts:'11:02:22', who:'ATTR', msg:'③ 仓储费尺寸分档错误 <b>136</b> 行 · ¥83,480' },
+    { ts:'11:02:23', who:'ATTR', msg:'④ 待定 10 行 · 数据不足，标记转人工' }
+  ]},
+  { node: 4, delay: 240, lines: [
+    { ts:'11:02:26', who:'CLAIM', msg:'生成索赔工单草稿 · 按归因类型分组' },
+    { ts:'11:02:27', who:'CLAIM', msg:'3 份索赔草稿 · 附逐行证据（账单行号 + 订单号 + 合同条款）' },
+    { ts:'11:02:28', who:'sys', msg:'✓ 对账 Agent 完成 · 6m48s · 全量 18,442 行 · 可追回 ¥412,680', cls:'is-ok' }
+  ]}
+];
+
+function result5(){
+  $('#result5').innerHTML = `
+    <div style="margin-top:16px;padding-bottom:10px;border-bottom:1px solid var(--line-2);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <div style="font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent-2)">2024-11 结算对账 · 差异明细</div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--txt-4)">全量 18,442 行 · 差异 847 行</div>
+    </div>
+    <table class="recon-tbl" style="margin-top:6px">
+      <thead>
+        <tr><th>平台</th><th>费项</th><th style="text-align:right">平台计费</th><th style="text-align:right">应计费</th><th style="text-align:right">差异</th><th>归因</th></tr>
+      </thead>
+      <tbody>
+        <tr class="diff">
+          <td class="id">AMZ-JP</td><td>FBA 配送费</td>
+          <td class="num">¥186,300</td><td class="num">¥0</td>
+          <td class="num bad">+¥186,300</td><td><span class="tag fail">重复计费</span></td>
+        </tr>
+        <tr class="diff">
+          <td class="id">AMZ-JP</td><td>退货处理费</td>
+          <td class="num">¥142,900</td><td class="num">¥0</td>
+          <td class="num bad">+¥142,900</td><td><span class="tag fail">未按合同减免</span></td>
+        </tr>
+        <tr class="diff">
+          <td class="id">RAKUTEN</td><td>仓储费</td>
+          <td class="num">¥83,480</td><td class="num">¥0</td>
+          <td class="num bad">+¥83,480</td><td><span class="tag warn">尺寸分档错误</span></td>
+        </tr>
+        <tr>
+          <td class="id">QOO10</td><td>待定</td>
+          <td class="num">¥12,400</td><td class="num">—</td>
+          <td class="num">—</td><td><span class="tag mute">转人工</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="big-diff">
+      <div>
+        <div class="k">可追回总额</div>
+        <div class="v acc">¥412,680</div>
+        <div class="d">已生成 3 份索赔草稿，附逐行证据</div>
+      </div>
+      <div>
+        <div class="k">核对覆盖</div>
+        <div class="v">100%</div>
+        <div class="d">18,442 行全量核对，非抽检</div>
+      </div>
+      <div>
+        <div class="k">待人工</div>
+        <div class="v">10 行</div>
+        <div class="d">数据不足，Agent 主动标记而非猜测</div>
+      </div>
+    </div>
+    <div class="insight" style="margin-top:16px">
+      <div class="h">Agent 主动交还的决定权</div>
+      <p>847 行差异里，<b>837 行可明确归因并自动起草索赔</b>；剩下 <b>10 行数据不足</b>，Agent 没有硬猜，而是标为「转人工」。这条边界很重要 —— <b>能确定的全量做完，不能确定的明确交还，不制造虚假的确定性。</b></p>
+    </div>`;
+}
+
+$('#run5').addEventListener('click', () => runAgent({
+  n: 5, steps: RUN5, btn: $('#run5'),
+  statusEl: $('#s5'), dotEl: $('#d5r'),
+  counters: { tool: $('#c5t'), time: $('#c5s') },
+  onDone: result5
+}));
+
+/* ============================================================
+   键盘
+   ============================================================ */
+addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea')) return;
+  if (e.key === 'ArrowRight' && cur < 4) goScene(cur + 1);
+  if (e.key === 'ArrowLeft' && cur > 0) goScene(cur - 1);
+});
+
+/* 初始化 */
+applyMode();
+</script>
+</body>
+</html>

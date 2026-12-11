@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>安赛瑞 · 双业务线 AI 落地 Demo 入口</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;400;500;700;900&family=Azeret+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c0f;--panel:#141a20;--line:#242d36;--line-2:#34404c;
+  --txt:#e9e5de;--txt-2:#a9b3bd;--txt-3:#6d7986;--txt-4:#4b5560;
+  --accent:#d9462f;--accent-2:#ff6b4a;
+  --paper:#f2efe9;--ink:#14130f;
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","PingFang SC","Microsoft YaHei UI",sans-serif;
+  --mono:"Azeret Mono","Cascadia Code",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--txt);font-family:var(--sans);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:40px 24px;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 80% -10%, rgba(217,70,47,.14), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 10% 110%, rgba(74,168,184,.08), transparent 60%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.03;
+  background-image:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px);
+}
+.wrap{position:relative;z-index:1;max-width:1080px;width:100%}
+
+.head{margin-bottom:34px}
+.mark{
+  display:inline-flex;align-items:center;gap:9px;
+  font-family:var(--mono);font-size:9.5px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--accent);
+}
+.mark i{width:6px;height:6px;background:var(--accent);animation:beat 2.4s ease-in-out infinite}
+@keyframes beat{0%,100%{opacity:1}50%{opacity:.3}}
+h1{
+  font-size:clamp(30px,4.4vw,50px);font-weight:900;letter-spacing:-.04em;
+  line-height:1.1;margin-top:16px;
+}
+h1 em{font-style:normal;color:var(--accent-2)}
+.sub{font-size:14.5px;color:var(--txt-2);margin-top:16px;max-width:62ch;line-height:1.7}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:38px}
+.card{
+  display:block;text-decoration:none;color:inherit;
+  border:1px solid var(--line-2);background:var(--panel);
+  padding:26px 26px 22px;position:relative;overflow:hidden;
+  transition:all .28s cubic-bezier(.2,0,.3,1);
+}
+.card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--line-2);transition:background .28s ease;
+}
+.card:hover{
+  transform:translateY(-3px);border-color:rgba(217,70,47,.5);
+  box-shadow:0 20px 50px -24px rgba(217,70,47,.45);
+}
+.card:hover::before{background:var(--accent)}
+.card .tagline{
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--txt-4);
+}
+.card h2{
+  font-size:22px;font-weight:700;letter-spacing:-.02em;
+  margin-top:11px;line-height:1.3;
+}
+.card .desc{font-size:12.5px;color:var(--txt-2);margin-top:11px;line-height:1.7}
+.card .meta{
+  display:flex;gap:18px;margin-top:18px;padding-top:15px;
+  border-top:1px solid var(--line);flex-wrap:wrap;
+}
+.card .meta div{
+  font-family:var(--mono);font-size:10px;color:var(--txt-3);
+}
+.card .meta div b{color:var(--accent-2);font-weight:600;display:block;font-size:15px;margin-bottom:3px}
+.card .go{
+  position:absolute;right:24px;bottom:22px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--txt-4);
+  transition:color .24s ease,transform .24s ease;
+}
+.card:hover .go{color:var(--accent-2);transform:translateX(4px)}
+
+.note{
+  margin-top:30px;padding:15px 17px;border-left:2px solid var(--accent);
+  background:var(--panel);font-size:11.5px;line-height:1.8;color:var(--txt-3);
+}
+.note b{color:var(--txt-2);font-weight:600}
+
+@media(max-width:760px){
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="mark"><i></i>Ansairui · AI Landing Demo</div>
+    <h1>两条业务线，<br><em>两套 AI 的运作方式</em>。</h1>
+    <p class="sub">
+      同一个团队、同一套工程底座，但两条业务线的 AI 定位完全不同：
+      内部数字化要「可控的确定性」，跨境平台要「可放大的产能」。
+      两个 Demo 分别演示这两种模式 —— 每一页都能切换「人工流程 / AI 介入」对照。
+    </p>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="line-a.html">
+      <div class="tagline">Business Line A · Internal</div>
+      <h2>内部数字化 AI 提效<br>六场景 Demo</h2>
+      <div class="desc">
+        面向母公司 ERP / WMS 的检索、核对、问答、仓储、主数据、备货。
+        AI 只读、只建议，结论必须带引用，放行永远由人点。
+      </div>
+      <div class="meta">
+        <div><b>6</b>场景</div>
+        <div><b>2</b>模式切换</div>
+        <div><b>只读</b>权限边界</div>
+      </div>
+      <div class="go">打开 Demo →</div>
+    </a>
+
+    <a class="card" href="line-b.html">
+      <div class="tagline">Business Line B · Cross-border</div>
+      <h2>跨境 AI 平台<br>五环节 Agent 运行台</h2>
+      <div class="desc">
+        选品 → 内容本地化 → 合规 → 客服 → 对账。
+        Agent 直接执行、自主闭环，动作可回滚、错误在运营侧可发现。
+      </div>
+      <div class="meta">
+        <div><b>5</b>环节</div>
+        <div><b>实时</b>Agent 运行</div>
+        <div><b>可回滚</b>自主度</div>
+      </div>
+      <div class="go">打开 Demo →</div>
+    </a>
+  </div>
+
+  <div class="note">
+    <b>口径说明：</b>两个 Demo 中的商品、单据、金额、指标均为演示用合成样本，非安赛瑞真实经营数据。
+    其中 Recall@8 0.78 → 1.00、23,461 张发票跑批等数字来自本人项目实测；其余效率指标为基于行业经验的推演值，
+    页面底部均已单独标注。行业数据（MRO 市场规模、日本 BtoB-EC、MonotaRO 财报）均标注公开来源。
+  </div>
+
+</div>
+</body>
+</html>

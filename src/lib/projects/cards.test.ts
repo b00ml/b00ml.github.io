@@ -141,7 +141,7 @@ describe('buildProjectCards', () => {
 })
 
 describe('repository project content contract', () => {
-  test('all three root projects carry verified highlights and resolvable links', () => {
+  test('every root project carries verified highlights and resolvable links', () => {
     const entries = loadProjectCollection(CONTENT_DIRS.projects)
 
     const cards = buildProjectCards(entries, { isProd: true })
@@ -150,16 +150,22 @@ describe('repository project content contract', () => {
     expect(cards.map((card) => card.slug)).toEqual([
       'finance-review-agent',
       'ark-workbench',
-      'english-content-workbench'
+      'english-content-workbench',
+      'ansairui-ai-landing'
     ])
     expect(bySlug.get('ark-workbench')?.partCount).toBe(4)
     expect(bySlug.get('finance-review-agent')?.partCount).toBe(3)
     expect(bySlug.get('english-content-workbench')?.partCount).toBe(3)
+    expect(bySlug.get('ansairui-ai-landing')?.partCount).toBe(1)
+
+    // The demo is a self-set exercise with no repo behind it, so it only has to
+    // offer one way in; delivered projects are held to two.
+    const DELIVERED = ['finance-review-agent', 'ark-workbench', 'english-content-workbench']
 
     for (const card of cards) {
       expect(card.highlights.length).toBeGreaterThanOrEqual(2)
       expect(card.highlights.length).toBeLessThanOrEqual(3)
-      expect(card.links.length).toBeGreaterThanOrEqual(2)
+      expect(card.links.length).toBeGreaterThanOrEqual(DELIVERED.includes(card.slug) ? 2 : 1)
       expect(card.links.length).toBeLessThanOrEqual(3)
 
       for (const link of card.links) {
@@ -339,9 +345,9 @@ describe('ark workbench v2 content contract', () => {
     expect(graded).toMatch(/未|没有/)
 
     // The verified grade lists the hosts that really were accepted, including AstrBot QQ.
-    const verified = content.split(/\n(?=### )/).find((section) =>
-      section.startsWith('### 已完成实机')
-    )
+    const verified = content
+      .split(/\n(?=### )/)
+      .find((section) => section.startsWith('### 已完成实机'))
     expect(verified).toBeDefined()
     expect(verified).toMatch(/Claude Code 2\.1\.304/)
     expect(verified).toMatch(/DSH 0\.1\.0-rc\.7/)
@@ -498,7 +504,10 @@ describe('english workbench interactive demo entry', () => {
   const DEMO_DIR = 'public/projects/english-content-workbench/demo'
 
   test('the overview links the demo, and the link resolves to a shipped page', () => {
-    const source = readFileSync(resolve('src/content/projects/english-content-workbench/index.md'), 'utf8')
+    const source = readFileSync(
+      resolve('src/content/projects/english-content-workbench/index.md'),
+      'utf8'
+    )
     expect(source).toMatch(/label: .*演示/)
     expect(source).toContain('href: /projects/english-content-workbench/demo/')
 

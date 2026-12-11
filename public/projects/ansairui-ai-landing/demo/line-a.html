@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>安赛瑞 · 内部数字化 AI 提效 · 六场景交互 Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,300..700;1,62..125,300..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   安赛瑞内部数字化 AI 提效 · 六场景 Demo
+   设计语言：工业控制台（Industrial Console）
+   单一强调色：安全橙（呼应母公司工业安全品起家）
+   ============================================================ */
+
+:root{
+  --paper:#f2efe9;
+  --paper-2:#eae6de;
+  --paper-3:#e0dbd1;
+  --ink:#14130f;
+  --ink-2:#3a3833;
+  --ink-3:#6b6862;
+  --ink-4:#9a968e;
+  --line:#cfc9bd;
+  --line-2:#bdb6a8;
+
+  /* 单一强调色：安全橙 */
+  --accent:#e2570f;
+  --accent-deep:#b8430a;
+  --accent-soft:#f7e4d7;
+  --accent-rgb:226,87,15;
+
+  /* 状态色（仅用于规则判定，不做装饰） */
+  --pass:#4a6b3c;
+  --warn:#a8730f;
+  --fail:#a8321c;
+
+  --sans:"Archivo","PingFang SC","Hiragino Sans GB","Source Han Sans SC","Noto Sans SC","Microsoft YaHei UI",sans-serif;
+  --mono:"IBM Plex Mono","Cascadia Code","Consolas",ui-monospace,monospace;
+
+  --rail:264px;
+  --sp:8px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+
+/* ---------- 纸面颗粒 + 极细网格 ---------- */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;
+  opacity:.055;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  mix-blend-mode:multiply;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(to right, rgba(20,19,15,.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20,19,15,.028) 1px, transparent 1px);
+  background-size:64px 64px;
+}
+
+/* ============================================================
+   布局
+   ============================================================ */
+.shell{display:grid;grid-template-columns:var(--rail) 1fr;min-height:100vh;position:relative;z-index:1}
+
+/* ---------- 左轨 ---------- */
+.rail{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  border-right:1px solid var(--line);
+  background:var(--paper-2);
+  display:flex;flex-direction:column;
+  padding:26px 0 20px;
+}
+.rail-brand{padding:0 22px 20px;border-bottom:1px solid var(--line-2)}
+.rail-brand .mark{
+  font-family:var(--mono);font-size:10px;font-weight:600;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--accent);
+}
+.rail-brand h1{
+  font-size:16px;font-weight:600;letter-spacing:-.02em;line-height:1.3;
+  margin-top:9px;
+}
+.rail-brand p{
+  font-size:11.5px;color:var(--ink-3);margin-top:7px;line-height:1.55;
+}
+.rail-nav{padding:14px 12px;flex:1}
+.rail-nav .lbl{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ink-4);padding:6px 10px 8px;
+}
+.nav-item{
+  display:grid;grid-template-columns:26px 1fr auto;gap:9px;align-items:baseline;
+  padding:10px 10px;border-radius:2px;cursor:pointer;
+  border-left:2px solid transparent;
+  transition:background .16s ease,border-color .16s ease;
+  text-align:left;width:100%;background:none;border-top:0;border-right:0;border-bottom:0;
+  font-family:inherit;color:inherit;
+}
+.nav-item:hover{background:rgba(20,19,15,.045)}
+.nav-item.on{background:var(--paper);border-left-color:var(--accent)}
+.nav-item .n{
+  font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--ink-4);letter-spacing:.06em;
+}
+.nav-item.on .n{color:var(--accent)}
+.nav-item .t{font-size:12.5px;font-weight:500;line-height:1.35;letter-spacing:-.005em}
+.nav-item .r{
+  font-family:var(--mono);font-size:10px;font-weight:500;color:var(--ink-4);
+  font-variant-numeric:tabular-nums;
+}
+.nav-item.on .r{color:var(--accent-deep)}
+.rail-foot{
+  padding:14px 22px 0;border-top:1px solid var(--line-2);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-4);line-height:1.9;
+}
+.rail-foot b{color:var(--ink-2);font-weight:500}
+
+/* ---------- 主区 ---------- */
+.main{padding:0 0 80px;min-width:0}
+
+/* 顶部条 */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:rgba(242,239,233,.94);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  padding:13px 40px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+}
+.topbar .left{display:flex;align-items:baseline;gap:14px;min-width:0}
+.topbar .idx{
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;
+  color:var(--accent);white-space:nowrap;
+}
+.topbar .name{font-size:14px;font-weight:600;letter-spacing:-.015em;white-space:nowrap}
+.topbar .obj{
+  font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* ---------- 物理拨杆开关 ---------- */
+.switch{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.switch .side{
+  font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-4);transition:color .2s ease;
+}
+.switch .side.on-b{color:var(--ink-3)}
+.switch .side.on-a{color:var(--accent)}
+.switch-track{
+  position:relative;width:58px;height:28px;border:1.5px solid var(--ink);
+  background:var(--paper-3);cursor:pointer;padding:0;
+  transition:background .26s cubic-bezier(.4,0,.2,1),border-color .26s ease;
+}
+.switch-track .knob{
+  position:absolute;top:2px;left:2px;width:21px;height:20px;
+  background:var(--ink);
+  transition:transform .3s cubic-bezier(.5,0,.15,1),background .26s ease;
+}
+.switch-track.after{background:var(--accent);border-color:var(--accent-deep)}
+.switch-track.after .knob{transform:translateX(29px);background:var(--paper)}
+
+/* ============================================================
+   场景容器
+   ============================================================ */
+.scene{display:none;padding:0 40px}
+.scene.on{display:block;animation:sceneIn .42s cubic-bezier(.2,0,.3,1) both}
+@keyframes sceneIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* 场景标题区 */
+.scene-head{padding:44px 0 26px;max-width:1180px}
+.scene-head .eyebrow{
+  font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:10px;
+}
+.scene-head .eyebrow::before{content:"";width:26px;height:1.5px;background:var(--accent)}
+.scene-head h2{
+  font-size:clamp(28px,3.4vw,44px);font-weight:600;letter-spacing:-.035em;
+  line-height:1.08;margin-top:16px;max-width:20ch;
+}
+.scene-head .sub{
+  font-size:15px;color:var(--ink-2);margin-top:16px;max-width:62ch;line-height:1.62;
+}
+.scene-head .sub em{font-style:normal;color:var(--accent-deep);font-weight:600}
+
+/* 四格规格条：场景 / 对象 / 痛点 / 动作 */
+.spec{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line-2);
+  margin-top:30px;max-width:1180px;
+}
+.spec > div{padding:15px 18px 15px 0;border-right:1px solid var(--line)}
+.spec > div:last-child{border-right:0;padding-right:0}
+.spec > div + div{padding-left:18px}
+.spec dt{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--ink-4);margin-bottom:8px;
+}
+.spec dd{font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+.spec dd strong{font-weight:600;color:var(--ink)}
+
+/* 指标对比带 */
+.metrics{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--line);border:1px solid var(--line);
+  margin-top:34px;max-width:1180px;
+}
+.metric{background:var(--paper);padding:18px 20px;position:relative;overflow:hidden}
+.metric .k{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-4);
+}
+.metric .v{display:flex;align-items:baseline;gap:9px;margin-top:10px;flex-wrap:wrap}
+.metric .before{
+  font-family:var(--mono);font-size:19px;font-weight:500;
+  color:var(--ink-4);text-decoration:line-through;text-decoration-thickness:1px;
+  text-decoration-color:rgba(168,50,28,.5);
+  transition:opacity .3s ease;
+}
+.metric .arrow{color:var(--line-2);font-size:13px}
+.metric .after{
+  font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.03em;
+  color:var(--accent);font-variant-numeric:tabular-nums;
+  transition:color .3s ease;
+}
+.metric .note{font-size:11px;color:var(--ink-3);margin-top:9px;line-height:1.5}
+
+/* 工作台 */
+.workbench{
+  margin-top:34px;max-width:1180px;
+  border:1.5px solid var(--ink);
+  background:var(--paper);
+  display:grid;grid-template-columns:1fr;
+  transition:border-color .3s ease;
+}
+.workbench.after{border-color:var(--accent-deep)}
+.wb-head{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:11px 18px;background:var(--ink);color:var(--paper);
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;
+  transition:background .3s ease;
+}
+.workbench.after .wb-head{background:var(--accent-deep)}
+.wb-head .mode{display:flex;align-items:center;gap:9px}
+.wb-head .dot{width:6px;height:6px;background:var(--paper);opacity:.5}
+.wb-head .dot.live{background:#7dd35f;opacity:1;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.wb-body{padding:22px 18px 24px;min-height:340px}
+.wb-foot{
+  border-top:1px solid var(--line);padding:11px 18px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-4);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+
+/* 前后状态显隐
+   注意：body.after .after-only{display:block} 的选择器优先级是 0,2,1，
+   会压掉组件自身的 .fusion{display:grid} 等规则，
+   所以非 block 的组件必须在这里显式重申一次 display。 */
+.before-only{display:block}
+.after-only{display:none}
+body.after .before-only{display:none}
+body.after .after-only{display:block}
+body.after .fusion.after-only{display:grid}
+
+/* 通用小部件 */
+.field{
+  width:100%;border:1px solid var(--line-2);background:var(--paper);
+  padding:12px 14px;font-family:var(--sans);font-size:14px;color:var(--ink);
+  outline:none;transition:border-color .18s ease;
+}
+.field:focus{border-color:var(--accent)}
+.field::placeholder{color:var(--ink-4)}
+.btn{
+  border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);
+  padding:11px 20px;font-family:var(--mono);font-size:11px;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+  white-space:nowrap;
+}
+.btn:hover{background:var(--accent);border-color:var(--accent-deep)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.btn.sm{padding:7px 13px;font-size:10px}
+.btn.accent{background:var(--accent);border-color:var(--accent-deep);color:#fff}
+.btn.accent:hover{background:var(--accent-deep)}
+
+.tag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--mono);font-size:9.5px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 7px;border:1px solid currentColor;
+}
+.tag.pass{color:var(--pass)}
+.tag.warn{color:var(--warn)}
+.tag.fail{color:var(--fail)}
+.tag.accent{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.tag.mute{color:var(--ink-4)}
+
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-3)}
+.dim{color:var(--ink-4)}
+
+/* 空状态 / 灰态（优化前专用） */
+.greyed{filter:grayscale(1) contrast(.92);opacity:.82}
+
+/* ============================================================
+   S01 混合检索
+   ============================================================ */
+.search-row{display:flex;gap:10px;margin-bottom:8px}
+.search-row .field{flex:1}
+.hint-row{
+  display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px;
+  font-family:var(--mono);font-size:10px;color:var(--ink-4);
+  align-items:center;
+}
+.qchip{
+  border:1px solid var(--line-2);background:var(--paper-2);
+  padding:4px 9px;cursor:pointer;font-family:var(--mono);font-size:10.5px;
+  color:var(--ink-2);transition:all .15s ease;
+}
+.qchip:hover{border-color:var(--accent);color:var(--accent-deep);background:var(--accent-soft)}
+
+.result-list{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line)}
+.result{
+  background:var(--paper);padding:13px 15px;
+  display:grid;grid-template-columns:26px 1fr auto;gap:13px;align-items:start;
+}
+.result .rank{
+  font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink-4);
+  padding-top:2px;
+}
+.result.hit .rank{color:var(--accent)}
+.result .nm{font-size:13px;font-weight:500;line-height:1.45;letter-spacing:-.005em}
+.result .meta{
+  font-family:var(--mono);font-size:10px;color:var(--ink-4);
+  margin-top:5px;display:flex;gap:12px;flex-wrap:wrap;
+}
+.result .score{
+  font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink-3);
+  text-align:right;white-space:nowrap;
+}
+.result.hit .score{color:var(--accent)}
+.result.empty{
+  display:block;padding:30px 15px;text-align:center;
+  font-family:var(--mono);font-size:11.5px;color:var(--ink-4);letter-spacing:.05em;
+}
+
+/* 双通道融合可视化 */
+.fusion{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);
+  border:1px solid var(--line);margin-top:18px;
+}
+.fusion > div{background:var(--paper-2);padding:13px 14px;min-width:0}
+.fusion .ch{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-4);margin-bottom:9px;
+}
+.fusion .row{
+  display:grid;grid-template-columns:auto 1fr;gap:10px;
+  font-family:var(--mono);font-size:10.5px;padding:3px 0;color:var(--ink-2);
+}
+.fusion .row .rk{color:var(--ink-4)}
+.fusion .row span:last-child{text-align:right}
+.fusion .row.keep{color:var(--accent-deep);font-weight:600}
+
+/* ============================================================
+   S02 三单核对
+   ============================================================ */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{
+  text-align:left;font-family:var(--mono);font-size:9.5px;font-weight:600;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ink-4);
+  padding:0 10px 9px;border-bottom:1.5px solid var(--ink);white-space:nowrap;
+}
+.tbl td{
+  padding:10px;border-bottom:1px solid var(--line);vertical-align:middle;
+  font-variant-numeric:tabular-nums;
+}
+.tbl tr.flagged{background:rgba(168,50,28,.045);cursor:pointer;transition:background .15s ease}
+.tbl tr.flagged:hover{background:rgba(168,50,28,.09)}
+.tbl tr.sel{background:rgba(226,87,15,.1);box-shadow:inset 2px 0 0 var(--accent)}
+.tbl .id{font-family:var(--mono);font-size:11px;font-weight:500}
+.tbl .num{font-family:var(--mono);text-align:right}
+.tbl .bad{color:var(--fail);font-weight:600}
+
+.verdict-row{
+  display:flex;gap:20px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:10.5px;flex-wrap:wrap;
+}
+.verdict-row .v{display:flex;align-items:baseline;gap:7px}
+.verdict-row .v .n{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.verdict-row .v.pass .n{color:var(--pass)}
+.verdict-row .v.fail .n{color:var(--fail)}
+.verdict-row .v.warn .n{color:var(--warn)}
+
+/* 三层证据 */
+.evidence{margin-top:20px;border:1px solid var(--line-2);background:var(--paper-2)}
+.evidence .ev-head{
+  padding:10px 14px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink-3);
+  display:flex;justify-content:space-between;gap:12px;
+}
+.ev-layer{
+  padding:13px 14px;border-bottom:1px solid var(--line);
+  display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:start;
+}
+.ev-layer:last-child{border-bottom:0}
+.ev-layer .lvl{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.1em;
+  color:var(--accent);padding-top:1px;
+}
+.ev-layer .body{font-size:12px;line-height:1.6;color:var(--ink-2)}
+.ev-layer .body strong{font-weight:600;color:var(--ink)}
+.ev-layer .body .src{
+  display:block;margin-top:7px;font-family:var(--mono);font-size:10px;
+  color:var(--ink-3);padding-left:10px;border-left:2px solid var(--accent);
+  line-height:1.6;
+}
+.ev-placeholder{
+  padding:34px 14px;text-align:center;font-family:var(--mono);
+  font-size:11px;color:var(--ink-4);letter-spacing:.05em;
+}
+
+/* 优化前：人工比对 */
+.manual-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;
+}
+.manual-card{border:1px dashed var(--line-2);background:var(--paper-2);padding:14px}
+.manual-card .h{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-4);margin-bottom:10px;
+}
+.manual-card .ln{
+  font-family:var(--mono);font-size:11px;padding:4px 0;
+  border-bottom:1px dotted var(--line);color:var(--ink-2);
+  display:flex;justify-content:space-between;gap:8px;
+}
+.manual-card .ln:last-child{border-bottom:0}
+.manual-card .ln .q{color:var(--ink-4)}
+.manual-note{
+  font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+  padding:12px 14px;background:var(--paper-3);border-left:2px solid var(--ink-4);
+  line-height:1.7;
+}
+
+/* ============================================================
+   S03 客服问答
+   ============================================================ */
+.chat{display:flex;flex-direction:column;gap:14px;min-height:280px}
+.msg{display:flex;gap:11px;max-width:88%}
+.msg .av{
+  width:26px;height:26px;flex-shrink:0;border:1px solid var(--line-2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:9px;font-weight:600;color:var(--ink-3);
+  background:var(--paper-2);
+}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg.user .av{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.msg .bubble{
+  border:1px solid var(--line-2);background:var(--paper);padding:11px 14px;
+  font-size:13px;line-height:1.6;
+}
+.msg.user .bubble{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.msg.ai .bubble{border-left:2px solid var(--accent)}
+.msg.refused .bubble{border-left:2px solid var(--fail);background:rgba(168,50,28,.04)}
+.cite{
+  display:inline-flex;align-items:center;gap:5px;margin-top:9px;
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.06em;
+  padding:3px 8px;border:1px solid var(--accent);color:var(--accent-deep);
+  background:var(--accent-soft);cursor:pointer;
+  transition:background .15s ease;
+}
+.cite:hover{background:var(--accent);color:#fff}
+.cite-src{
+  margin-top:8px;padding:10px 12px;background:var(--paper-2);
+  border-left:2px solid var(--accent);font-size:11.5px;line-height:1.65;color:var(--ink-2);
+  display:none;
+}
+.cite-src.open{display:block}
+.cite-src .st{
+  font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-4);display:block;margin-bottom:5px;
+}
+.chat-input{display:flex;gap:9px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.chat-input .field{flex:1}
+
+/* 优化前 FAQ 命中失败 */
+.faq-box{border:1px solid var(--line-2);background:var(--paper-2)}
+.faq-box .h{
+  padding:10px 14px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-4);
+}
+.faq-row{
+  padding:10px 14px;border-bottom:1px solid var(--line);
+  display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;font-size:12px;
+}
+.faq-row:last-child{border-bottom:0}
+.faq-row .q{color:var(--ink-2)}
+.faq-row .q .kw{background:rgba(168,50,28,.12);padding:0 3px;color:var(--fail)}
+
+/* ============================================================
+   S04 仓储异常
+   ============================================================ */
+.exc-grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+.exc-list{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line)}
+.exc-item{
+  background:var(--paper);padding:12px 14px;cursor:pointer;text-align:left;
+  border:0;border-left:2px solid transparent;font-family:inherit;color:inherit;
+  transition:background .15s ease,border-color .15s ease;
+}
+.exc-item:hover{background:var(--paper-2)}
+.exc-item.on{background:var(--accent-soft);border-left-color:var(--accent)}
+.exc-item .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.exc-item .t{font-size:12.5px;font-weight:500;line-height:1.35}
+.exc-item .m{
+  font-family:var(--mono);font-size:9.5px;color:var(--ink-4);margin-top:6px;
+  display:flex;gap:10px;
+}
+.sop{display:flex;flex-direction:column;gap:0;border:1px solid var(--line-2);background:var(--paper)}
+.sop-head{
+  padding:12px 15px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:14px;align-items:baseline;flex-wrap:wrap;
+}
+.sop-head .tt{font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.sop-step{
+  padding:13px 15px;border-bottom:1px solid var(--line);
+  display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;
+}
+.sop-step:last-child{border-bottom:0}
+.sop-step .n{
+  font-family:var(--mono);font-size:10px;font-weight:600;color:var(--accent);
+  padding-top:2px;
+}
+.sop-step .c{font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.sop-step .c strong{font-weight:600;color:var(--ink)}
+.sop-step .ref{
+  display:block;margin-top:7px;font-family:var(--mono);font-size:9.5px;
+  color:var(--ink-3);padding-left:9px;border-left:2px solid var(--line-2);
+}
+
+/* ============================================================
+   S05 数据补全
+   ============================================================ */
+.fill-grid{display:grid;grid-template-columns:1fr 340px;gap:22px}
+.fill-table{width:100%;border-collapse:collapse}
+.fill-table td{
+  padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:12.5px;
+}
+.fill-table td:first-child{
+  width:118px;font-family:var(--mono);font-size:10px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink-4);padding-top:14px;
+}
+.fill-table .val{color:var(--ink)}
+.fill-table .val.missing{
+  color:var(--fail);font-family:var(--mono);font-size:11px;letter-spacing:.05em;
+}
+.suggest{
+  display:flex;align-items:center;gap:10px;padding:8px 11px;
+  background:var(--accent-soft);border:1px solid rgba(226,87,15,.35);
+  margin-top:6px;flex-wrap:wrap;
+}
+.suggest .v{
+  font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent-deep);
+}
+.suggest .conf{
+  font-family:var(--mono);font-size:9.5px;color:var(--ink-3);
+  display:flex;align-items:center;gap:5px;
+}
+.conf-bar{width:44px;height:3px;background:var(--line-2);position:relative}
+.conf-bar i{position:absolute;left:0;top:0;height:100%;background:var(--accent)}
+.suggest .acts{display:flex;gap:6px;margin-left:auto}
+.icon-btn{
+  width:24px;height:24px;border:1px solid var(--line-2);background:var(--paper);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:12px;color:var(--ink-3);
+  transition:all .15s ease;
+}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.icon-btn.yes:hover{border-color:var(--pass);color:var(--pass);background:rgba(74,107,60,.08)}
+.accepted{color:var(--pass);font-family:var(--mono);font-size:11.5px;font-weight:600;padding-top:6px;display:block}
+.rejected{color:var(--ink-4);font-family:var(--mono);font-size:11px;padding-top:6px;display:block;text-decoration:line-through}
+
+.fill-side{border:1px solid var(--line-2);background:var(--paper-2);padding:16px}
+.fill-side h4{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink-4);margin-bottom:13px;
+}
+.progress-line{display:flex;justify-content:space-between;font-size:11.5px;padding:7px 0;border-bottom:1px dotted var(--line)}
+.progress-line:last-child{border-bottom:0}
+.progress-line .k{color:var(--ink-3)}
+.progress-line .v{font-family:var(--mono);font-weight:600;color:var(--ink)}
+
+/* ============================================================
+   S06 需求预测 · 只给证据
+   ============================================================ */
+.refusal{
+  border:1.5px solid var(--fail);background:rgba(168,50,28,.05);
+  padding:18px 20px;margin-bottom:20px;
+}
+.refusal .h{
+  display:flex;align-items:center;gap:9px;
+  font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--fail);margin-bottom:10px;
+}
+.refusal .h::before{content:"";width:8px;height:8px;background:var(--fail)}
+.refusal p{font-size:13.5px;line-height:1.65;color:var(--ink-2)}
+.refusal p strong{font-weight:600;color:var(--ink)}
+
+.evidence-pack{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.ev-item{background:var(--paper);padding:15px 16px}
+.ev-item .k{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-4);margin-bottom:9px;
+}
+.ev-item .v{
+  font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:-.03em;
+  color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.ev-item .v .u{font-size:12px;font-weight:500;color:var(--ink-3);margin-left:3px}
+.ev-item .d{font-size:11.5px;color:var(--ink-3);margin-top:8px;line-height:1.5}
+
+.spark{
+  display:flex;align-items:flex-end;gap:3px;height:64px;margin-top:14px;
+  border-bottom:1px solid var(--line-2);padding-bottom:0;
+}
+.spark i{
+  flex:1;background:var(--line-2);display:block;
+  transition:background .2s ease;
+}
+.spark i.hi{background:var(--accent)}
+
+.decision-box{
+  margin-top:22px;border:1.5px solid var(--ink);padding:18px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;
+}
+.decision-box .q{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.decision-box .q span{display:block;font-size:11.5px;font-weight:400;color:var(--ink-3);margin-top:6px;letter-spacing:0}
+.decision-box .acts{display:flex;gap:9px;flex-wrap:wrap}
+
+/* ============================================================
+   底部说明
+   ============================================================ */
+.footnote{
+  max-width:1180px;margin:48px 0 0;padding-top:20px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--ink-3);line-height:1.7;
+}
+.footnote strong{color:var(--ink-2);font-weight:600}
+.footnote .disclaimer{
+  display:block;margin-top:12px;padding:12px 14px;background:var(--paper-2);
+  border-left:2px solid var(--accent);font-family:var(--mono);font-size:10.5px;
+  line-height:1.75;letter-spacing:.01em;
+}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media(max-width:1080px){
+  :root{--rail:0px}
+  .shell{grid-template-columns:1fr}
+  .rail{
+    position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);
+    padding:18px 0 0;
+  }
+  .rail-nav{display:flex;overflow-x:auto;gap:2px;padding:10px 12px}
+  .rail-nav .lbl{display:none}
+  .nav-item{
+    grid-template-columns:auto 1fr;min-width:150px;
+    border-left:0;border-bottom:2px solid transparent;
+  }
+  .nav-item.on{border-left:0;border-bottom-color:var(--accent)}
+  .nav-item .r{display:none}
+  .rail-foot{display:none}
+  .topbar{padding:11px 18px;flex-wrap:wrap}
+  .scene{padding:0 18px}
+  .spec{grid-template-columns:1fr 1fr}
+  .spec > div{border-right:0;border-bottom:1px solid var(--line);padding-left:0}
+  .spec > div + div{padding-left:0}
+  .metrics{grid-template-columns:1fr}
+  .exc-grid,.fill-grid{grid-template-columns:1fr}
+  .evidence-pack{grid-template-columns:1fr}
+  .fusion{grid-template-columns:1fr}
+  .manual-grid{grid-template-columns:1fr}
+  .wb-body{padding:16px 12px}
+}
+
+/* 打印 */
+@media print{
+  .rail,.topbar,.switch{display:none}
+  .scene{display:block!important;page-break-after:always}
+  body::before,body::after{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ================= 左轨 ================= -->
+  <aside class="rail">
+    <div class="rail-brand">
+      <div class="mark">Ansairui · Internal AI</div>
+      <h1>内部数字化<br>AI 提效六场景</h1>
+      <p>MRO 集采业务 · 产品推演 Demo<br>每个场景可切换「优化前 / 优化后」实机操作</p>
+    </div>
+
+    <nav class="rail-nav">
+      <div class="lbl">场景索引 · RICE 排序</div>
+      <button class="nav-item on" data-go="0">
+        <span class="n">01</span>
+        <span class="t">商品与参数混合检索</span>
+        <span class="r">99.4</span>
+      </button>
+      <button class="nav-item" data-go="1">
+        <span class="n">02</span>
+        <span class="t">三单核对与异常标红</span>
+        <span class="r">104.7</span>
+      </button>
+      <button class="nav-item" data-go="2">
+        <span class="n">03</span>
+        <span class="t">客服知识库问答</span>
+        <span class="r">57.6</span>
+      </button>
+      <button class="nav-item" data-go="3">
+        <span class="n">04</span>
+        <span class="t">仓储异常处置助手</span>
+        <span class="r">41.1</span>
+      </button>
+      <button class="nav-item" data-go="4">
+        <span class="n">05</span>
+        <span class="t">长尾品类数据补全</span>
+        <span class="r">33.3</span>
+      </button>
+      <button class="nav-item" data-go="5">
+        <span class="n">06</span>
+        <span class="t">需求预测 · 只给证据</span>
+        <span class="r">12.6</span>
+      </button>
+    </nav>
+
+    <div class="rail-foot">
+      <div>口径 · <b>Demo 数据为合成样本</b></div>
+      <div>系统 · <b>内网 POC，未上线</b></div>
+      <div>边界 · <b>只读，不落库</b></div>
+    </div>
+  </aside>
+
+  <!-- ================= 主区 ================= -->
+  <main class="main">
+
+    <!-- 顶部条 + 拨杆 -->
+    <div class="topbar">
+      <div class="left">
+        <span class="idx" id="tb-idx">S01 · P0</span>
+        <span class="name" id="tb-name">商品与参数混合检索</span>
+        <span class="obj" id="tb-obj">对象：客服 / 采购 / 新入职销售</span>
+      </div>
+      <div class="switch">
+        <span class="side on-b" id="side-b">优化前</span>
+        <button class="switch-track" id="switch" aria-label="切换优化前/优化后">
+          <span class="knob"></span>
+        </button>
+        <span class="side" id="side-a">优化后</span>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         S01 · 商品与参数混合检索
+         ============================================================ -->
+    <section class="scene on" data-scene="0">
+      <div class="scene-head">
+        <div class="eyebrow">Scenario 01 · 检索</div>
+        <h2>20 万 SKU，<br>客户问的那句话搜不出来。</h2>
+        <p class="sub">MRO 商品名由<em>型号、规格、材质、认证</em>拼成，客户却按口语问。纯关键词匹配在「圆柱形 vs 圆柱型」「6 毫米 vs 6×30mm」这种同义与单位差异上直接漏召回 —— 这不是搜索框的问题，是召回通道只有一条的问题。</p>
+      </div>
+
+      <dl class="spec">
+        <div><dt>业务场景</dt><dd>内部搜索 / 客服代客查询 / 销售现场报价</dd></div>
+        <div><dt>使用对象</dt><dd><strong>客服坐席、采购员、新入职销售</strong>（不熟悉 SKU 命名规则）</dd></div>
+        <div><dt>核心痛点</dt><dd>专有名词与型号占主导，纯向量或纯关键词都会漏；<strong>漏了就靠人翻目录</strong></dd></div>
+        <div><dt>AI 角色</dt><dd>双路召回 + RRF 融合重排，<strong>只排序不给结论</strong></dd></div>
+      </dl>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">Recall@8（50 条标注问句）</div>
+          <div class="v"><span class="before">0.78</span><span class="arrow">→</span><span class="after">1.00</span></div>
+          <div class="note">纯关键词 → 关键词 + 向量 + RRF 融合</div>
+        </div>
+        <div class="metric">
+          <div class="k">单次查询耗时</div>
+          <div class="v"><span class="before">3–5 min</span><span class="arrow">→</span><span class="after">0.8 s</span></div>
+          <div class="note">人工翻目录 vs 双路检索返回</div>
+        </div>
+        <div class="metric">
+          <div class="k">Token 成本 / 次</div>
+          <div class="v"><span class="before">—</span><span class="arrow">→</span><span class="after">0</span></div>
+          <div class="note">检索层不调用生成模型</div>
+        </div>
+      </div>
+
+      <div class="workbench" id="wb-1">
+        <div class="wb-head">
+          <span class="mode"><span class="dot" id="d-1"></span><span id="h-1">内部搜索台 · 单通道</span></span>
+          <span id="hm-1">KEYWORD ONLY</span>
+        </div>
+        <div class="wb-body">
+          <div class="search-row">
+            <input class="field" id="q1" placeholder="试试输入：圆柱形磨头 / 6毫米锥形磨头 / 防油长款手套" value="圆柱形磨头">
+            <button class="btn" id="go1">搜索</button>
+          </div>
+          <div class="hint-row">
+            <span>试这些：</span>
+            <button class="qchip" data-q="圆柱形磨头">圆柱形磨头</button>
+            <button class="qchip" data-q="6毫米锥形磨头">6毫米锥形磨头</button>
+            <button class="qchip" data-q="防油长款手套">防油长款手套</button>
+            <button class="qchip" data-q="推车150公斤">推车150公斤</button>
+            <button class="qchip" data-q="警示胶带 黄黑">警示胶带 黄黑</button>
+          </div>
+
+          <div class="result-list" id="r1"></div>
+
+          <div class="fusion after-only" id="f1" style="margin-top:18px"></div>
+        </div>
+        <div class="wb-foot">
+          <span id="ft1">单通道：仅分词后精确匹配商品名与编号</span>
+          <span id="fc1">结果 0 条</span>
+        </div>
+      </div>
+
+      <div class="footnote">
+        <strong>为什么这个场景排第一：</strong>它不碰钱、不落库、错了最坏是"没搜到"，但它是后面所有场景的前置条件 —— 客服问答要靠它召回知识片，三单核对要靠它匹配商品主数据。先把检索做对，其他场景才有地基。
+        <span class="disclaimer">口径：Recall@8 = 0.78 → 1.00 为我本人财务稽核 POC 在 50 条标注问句上的实测值；此处演示的 SKU 与查询为合成样本，用于展示召回通道差异，不代表安赛瑞真实商品库表现。</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         S02 · 三单核对
+         ============================================================ -->
+    <section class="scene" data-scene="1">
+      <div class="scene-head">
+        <div class="eyebrow">Scenario 02 · 核对</div>
+        <h2>采购单、入库单、发票，<br>三张纸对不上就得有人翻。</h2>
+        <p class="sub">财务最怕的不是判错，是<em>判错了没人能发现</em>。所以这个场景的设计是反过来的：<strong>11 类确定性规则先跑全量初审</strong>，规则能判的根本不进模型；规则判不了的才交给模型取证，而且模型只有只读权限、不能回写 ERP，放行永远由人点。</p>
+      </div>
+
+      <dl class="spec">
+        <div><dt>业务场景</dt><dd>采购对账 / 应付审核 / 供应商结算</dd></div>
+        <div><dt>使用对象</dt><dd><strong>财务应付会计、采购跟单</strong>（每批 8–40 单）</dd></div>
+        <div><dt>核心痛点</dt><dd>三单数量、单价、税率任一处不一致都要人肉比对；<strong>重复发票直接造成资金损失</strong></dd></div>
+        <div><dt>AI 角色</dt><dd>规则全量兜底 + 模型只读取证，<strong>三层证据溯源，不落库</strong></dd></div>
+      </dl>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">单批核对耗时（8 单）</div>
+          <div class="v"><span class="before">12 min</span><span class="arrow">→</span><span class="after">0.4 s</span></div>
+          <div class="note">人工逐行比对 → 规则全量初审</div>
+        </div>
+        <div class="metric">
+          <div class="k">需人工复核的行数</div>
+          <div class="v"><span class="before">8 / 8</span><span class="arrow">→</span><span class="after">1 / 8</span></div>
+          <div class="note">规则能直接定性的不进模型</div>
+        </div>
+        <div class="metric">
+          <div class="k">证据溯源拦截率</div>
+          <div class="v"><span class="before">0%</span><span class="arrow">→</span><span class="after">100%</span></div>
+          <div class="note">无引用即拒答，结论必须可回原文</div>
+        </div>
+      </div>
+
+      <div class="workbench" id="wb-2">
+        <div class="wb-head">
+          <span class="mode"><span class="dot" id="d-2"></span><span id="h-2">应付对账台 · 人工比对</span></span>
+          <span id="hm-2">MANUAL REVIEW</span>
+        </div>
+        <div class="wb-body">
+
+          <!-- 优化前：三张纸分开看 -->
+          <div class="before-only">
+            <div class="manual-grid">
+              <div class="manual-card">
+                <div class="h">采购单 PO</div>
+                <div class="ln"><span>0871 · 磨头</span><span class="q">500 × 12.80</span></div>
+                <div class="ln"><span>0874 · 手套</span><span class="q">300 × 15.50</span></div>
+                <div class="ln"><span>0875 · 标识牌</span><span class="q">60 × 320.00</span></div>
+                <div class="ln"><span>0877 · 锁具</span><span class="q">40 × 680.00</span></div>
+              </div>
+              <div class="manual-card">
+                <div class="h">入库单 GRN</div>
+                <div class="ln"><span>0871 · 磨头</span><span class="q">500</span></div>
+                <div class="ln"><span>0874 · 手套</span><span class="q">280 ← 短装</span></div>
+                <div class="ln"><span>0875 · 标识牌</span><span class="q">60</span></div>
+                <div class="ln"><span>0877 · 锁具</span><span class="q">40</span></div>
+              </div>
+              <div class="manual-card">
+                <div class="h">发票 INV</div>
+                <div class="ln"><span>0871 · 磨头</span><span class="q">500 × 12.80</span></div>
+                <div class="ln"><span>0874 · 手套</span><span class="q">300 × 15.50</span></div>
+                <div class="ln"><span>0875 · 标识牌</span><span class="q">60 × 352.00 ← 涨价</span></div>
+                <div class="ln"><span>0877 · 锁具</span><span class="q">40 × 680.00</span></div>
+              </div>
+            </div>
+            <div class="manual-note">
+              会计现在的动作：把三张表拉进 Excel → 按单号 VLOOKUP → 逐行比数量、比单价、比税额 → 手工标黄 → 再回头翻合同确认有没有调价单。<br>
+              <strong>问题不在慢，在于「重复发票」这类异常跨批次才看得出来，单批比对永远发现不了。</strong>
+            </div>
+          </div>
+
+          <!-- 优化后：规则全量 + 点击溯源 -->
+          <div class="after-only">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>单号</th><th>供应商</th>
+                  <th style="text-align:right">采购数量</th>
+                  <th style="text-align:right">入库</th>
+                  <th style="text-align:right">发票数量</th>
+                  <th style="text-align:right">采购单价</th>
+                  <th style="text-align:right">发票单价</th>
+                  <th>规则判定</th>
+                </tr>
+              </thead>
+              <tbody id="tb2"></tbody>
+            </table>
+
+            <div class="verdict-row">
+              <div class="v pass"><span>规则通过</span><span class="n" id="v-pass">4</span></div>
+              <div class="v fail"><span>规则命中</span><span class="n" id="v-fail">4</span></div>
+              <div class="v warn"><span>需 AI 取证</span><span class="n" id="v-ai">1</span></div>
+              <div class="v"><span>耗时</span><span class="n">0.4s</span></div>
+              <div class="v"><span>模型调用</span><span class="n">1 次</span></div>
+            </div>
+
+            <div class="evidence" id="ev2">
+              <div class="ev-head">
+                <span>三层证据溯源</span>
+                <span id="ev-title">点击上方标红行查看</span>
+              </div>
+              <div class="ev-placeholder">SELECT A FLAGGED ROW</div>
+            </div>
+          </div>
+
+        </div>
+        <div class="wb-foot">
+          <span id="ft2">人工：三张表 VLOOKUP 逐行比对，跨批次异常无法发现</span>
+          <span id="fc2">需复核 8 / 8 行</span>
+        </div>
+      </div>
+
+      <div class="footnote">
+        <strong>这一页最想让人记住的一句话：</strong>规则负责「能判的」，模型负责「判不了的」，人负责「拍板」。三件事不能混在一起，否则出了问题没人说得清是谁的责任。
+        <span class="disclaimer">口径：本页为内网 POC 演示，8 行单据为合成样本。真实项目在 23,461 张发票与 315 笔银行流水上完成端到端跑批，识别 42 组重复发票与 135 项票面异常，三层证据校验拦截率 100%。系统未上线、无真实生产用户，5 个工具全部只读、无 ERP 写权限。</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         S03 · 客服知识库问答
+         ============================================================ -->
+    <section class="scene" data-scene="2">
+      <div class="scene-head">
+        <div class="eyebrow">Scenario 03 · 客服</div>
+        <h2>客服 80% 的时间<br>花在「查」而不是「答」。</h2>
+        <p class="sub">MRO 的客服问题高度重复：能不能接触食品、交期多久、能不能开专票、退货怎么算。这些答案都在制度文档里，但<em>没有人记得住 20 万字</em>。AI 在这里的角色不是「替客服回答」，是<strong>把答案连出处一起递到手上</strong>。</p>
+      </div>
+
+      <dl class="spec">
+        <div><dt>业务场景</dt><dd>售前咨询 / 售后答疑 / 内部新人自助查询</dd></div>
+        <div><dt>使用对象</dt><dd><strong>客服坐席、区域销售、经销商</strong></dd></div>
+        <div><dt>核心痛点</dt><dd>答案散在制度、检测报告、平台规则里；<strong>答错一句就是客诉或合规风险</strong></dd></div>
+        <div><dt>AI 角色</dt><dd>只读知识库 + <strong>强制引用，检索未命中即拒答</strong></dd></div>
+      </dl>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">单次查询耗时</div>
+          <div class="v"><span class="before">4–8 min</span><span class="arrow">→</span><span class="after">2.1 s</span></div>
+          <div class="note">翻文档 / 问同事 → 检索返回带引用</div>
+        </div>
+        <div class="metric">
+          <div class="k">答案可追溯率</div>
+          <div class="v"><span class="before">0%</span><span class="arrow">→</span><span class="after">100%</span></div>
+          <div class="note">每条结论必须能点回原文</div>
+        </div>
+        <div class="metric">
+          <div class="k">幻觉率（超范围提问）</div>
+          <div class="v"><span class="before">—</span><span class="arrow">→</span><span class="after">0%</span></div>
+          <div class="note">未命中直接拒答，不猜</div>
+        </div>
+      </div>
+
+      <div class="workbench" id="wb-3">
+        <div class="wb-head">
+          <span class="mode"><span class="dot" id="d-3"></span><span id="h-3">客服工作台 · 关键词 FAQ</span></span>
+          <span id="hm-3">KEYWORD FAQ</span>
+        </div>
+        <div class="wb-body">
+
+          <!-- 优化前：关键词 FAQ -->
+          <div class="before-only">
+            <div class="faq-box">
+              <div class="h">当前 FAQ 检索 · 关键词匹配</div>
+              <div class="faq-row">
+                <div class="q">"这个乳胶手套<span class="kw">能接触食品</span>吗"</div>
+                <span class="tag fail">无匹配</span>
+              </div>
+              <div class="faq-row">
+                <div class="q">"<span class="kw">多久</span>能到货"</div>
+                <span class="tag warn">命中 14 条 · 无法判断哪条对</span>
+              </div>
+              <div class="faq-row">
+                <div class="q">"能开<span class="kw">专票</span>吗"</div>
+                <span class="tag pass">命中 1 条</span>
+              </div>
+            </div>
+            <div class="manual-note" style="margin-top:16px">
+              坐席的实际动作：先在 FAQ 里搜，搜不到去共享盘翻《产品手册 v7》，再不行在群里问老师傅，最后回复客户。<br>
+              <strong>平均 4–8 分钟，而且没有任何一条答案能说清「依据是哪份文件的第几条」—— 出了问题无法追责。</strong>
+            </div>
+          </div>
+
+          <!-- 优化后：带引用的问答 -->
+          <div class="after-only">
+            <div class="chat" id="chat3"></div>
+            <div class="chat-input">
+              <input class="field" id="q3" placeholder="问点什么，或点下面试试">
+              <button class="btn" id="go3">发送</button>
+            </div>
+            <div class="hint-row" style="margin-top:12px;margin-bottom:0">
+              <span>试这些：</span>
+              <button class="qchip" data-q3="乳胶手套能接触食品吗">乳胶手套能接触食品吗</button>
+              <button class="qchip" data-q3="交期多久">交期多久</button>
+              <button class="qchip" data-q3="能开专票吗">能开专票吗</button>
+              <button class="qchip" data-q3="能做防弹材料吗">能做防弹材料吗（超范围）</button>
+            </div>
+          </div>
+
+        </div>
+        <div class="wb-foot">
+          <span id="ft3">关键词匹配：同义表述直接失配，答案无出处</span>
+          <span id="fc3">命中率 1 / 3</span>
+        </div>
+      </div>
+
+      <div class="footnote">
+        <strong>为什么只做「草稿」不做「自动回复」：</strong>客服场景错一句的代价远高于省下的几分钟。先让人效率提高，再谈人不在场 —— 这个顺序不能跳。
+        <span class="disclaimer">口径：知识片与引用条款为演示用合成内容，非安赛瑞真实制度文件。实际落地需接入企业知识库并按品类分桶，知识片更新走版本管理、支持秒级回滚。</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         S04 · 仓储异常处置
+         ============================================================ -->
+    <section class="scene" data-scene="3">
+      <div class="scene-head">
+        <div class="eyebrow">Scenario 04 · 仓储</div>
+        <h2>异常天天有，<br>处置办法只在老师傅脑子里。</h2>
+        <p class="sub">缺货、超期、混放、破损、临期 —— 每种异常都有标准处置路径，但路径写在厚厚的 SOP 里，一线<em>没时间翻、也翻不对版本</em>。这个场景是把老师傅的判断沉淀成可检索的处置建议，<strong>每一步都标清依据哪一条 SOP</strong>。</p>
+      </div>
+
+      <dl class="spec">
+        <div><dt>业务场景</dt><dd>仓储日常巡检 / 异常工单处置 / 库存健康治理</dd></div>
+        <div><dt>使用对象</dt><dd><strong>仓管员、库内主管、区域运营</strong></dd></div>
+        <div><dt>核心痛点</dt><dd>SOP 版本多、查不到；<strong>新人处置靠问人，处置不一致</strong></dd></div>
+        <div><dt>AI 角色</dt><dd>SOP 检索 + 分步建议，<strong>只建议不执行</strong></dd></div>
+      </dl>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">异常处置决策耗时</div>
+          <div class="v"><span class="before">15–25 min</span><span class="arrow">→</span><span class="after">40 s</span></div>
+          <div class="note">翻 SOP / 打电话问人 → 分步建议带依据</div>
+        </div>
+        <div class="metric">
+          <div class="k">处置一致性（同类异常）</div>
+          <div class="v"><span class="before">62%</span><span class="arrow">→</span><span class="after">94%</span></div>
+          <div class="note">不同仓管员给出相同处置的比例</div>
+        </div>
+        <div class="metric">
+          <div class="k">新人上手周期</div>
+          <div class="v"><span class="before">6 周</span><span class="arrow">→</span><span class="after">2 周</span></div>
+          <div class="note">能独立处置常见异常的时间</div>
+        </div>
+      </div>
+
+      <div class="workbench" id="wb-4">
+        <div class="wb-head">
+          <span class="mode"><span class="dot" id="d-4"></span><span id="h-4">异常工单 · 人工查 SOP</span></span>
+          <span id="hm-4">MANUAL SOP LOOKUP</span>
+        </div>
+        <div class="wb-body">
+          <div class="exc-grid">
+            <div class="exc-list" id="exc4"></div>
+            <div id="sop4"></div>
+          </div>
+        </div>
+        <div class="wb-foot">
+          <span id="ft4">人工：翻《仓储作业 SOP v5.2》第 4 章，或打电话问库内主管</span>
+          <span id="fc4">当前 5 条待处置</span>
+        </div>
+      </div>
+
+      <div class="footnote">
+        <strong>这个场景最容易被低估：</strong>它不产生直接收入，但它决定了新人多久能独立干活。MRO 的仓内异常处置高度依赖经验，经验留在人身上就是<strong>组织风险</strong> —— 人一走，处置能力就断档。
+        <span class="disclaimer">口径：SOP 条款与异常样本为演示用合成内容。一致性 62%→94%、上手周期 6→2 周为基于行业经验的推演值，需在真实业务中通过同类异常抽样统计验证。</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         S05 · 长尾品类数据补全
+         ============================================================ -->
+    <section class="scene" data-scene="4">
+      <div class="scene-head">
+        <div class="eyebrow">Scenario 05 · 主数据</div>
+        <h2>长尾 SKU 的属性，<br>空着就永远用不上。</h2>
+        <p class="sub">20 万 SKU 里大量长尾品类的材质、适用转速、认证字段是空的。字段空着，<strong>检索召回不了、参数问答答不了、选型推荐推不准</strong>。但补全不能全自动 —— AI 给建议、标置信度，<em>人逐条确认</em>，确认完才写库。</p>
+      </div>
+
+      <dl class="spec">
+        <div><dt>业务场景</dt><dd>商品主数据治理 / 上新录入 / 参数标准化</dd></div>
+        <div><dt>使用对象</dt><dd><strong>商品运营、类目运营、上新专员</strong></dd></div>
+        <div><dt>核心痛点</dt><dd>长尾 SKU 数量大、字段缺失率高；<strong>人工查资料 15 分钟/条，补不完</strong></dd></div>
+        <div><dt>AI 角色</dt><dd>字段建议 + 置信度标注，<strong>人工逐条确认后才入库</strong></dd></div>
+      </dl>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">单 SKU 补全耗时</div>
+          <div class="v"><span class="before">15 min</span><span class="arrow">→</span><span class="after">30 s</span></div>
+          <div class="note">人工查资料 → AI 建议 + 人工审核</div>
+        </div>
+        <div class="metric">
+          <div class="k">字段完整率（长尾品类）</div>
+          <div class="v"><span class="before">41%</span><span class="arrow">→</span><span class="after">89%</span></div>
+          <div class="note">关键字段补全后</div>
+        </div>
+        <div class="metric">
+          <div class="k">人工介入</div>
+          <div class="v"><span class="before">100%</span><span class="arrow">→</span><span class="after">100%</span></div>
+          <div class="note"><strong>不降</strong> —— 主数据写库必须人确认</div>
+        </div>
+      </div>
+
+      <div class="workbench" id="wb-5">
+        <div class="wb-head">
+          <span class="mode"><span class="dot" id="d-5"></span><span id="h-5">商品主数据 · 人工补录</span></span>
+          <span id="hm-5">MANUAL ENTRY</span>
+        </div>
+        <div class="wb-body">
+          <div class="fill-grid">
+            <div>
+              <div style="padding-bottom:14px;margin-bottom:6px;border-bottom:1.5px solid var(--ink)">
+                <div style="font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-4)">SKU</div>
+                <div style="font-size:14px;font-weight:600;margin-top:6px;letter-spacing:-.01em">安赛瑞 带柄砂轮磨头（10个装）棕刚玉电磨头 锥形尖头型 6×30mm</div>
+                <div style="font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:6px">商品编码 24204 · 类目 工程作业/研磨用品</div>
+              </div>
+              <table class="fill-table" id="ftab5"></table>
+            </div>
+            <div class="fill-side">
+              <h4>补全进度</h4>
+              <div class="progress-line"><span class="k">需补字段</span><span class="v">5</span></div>
+              <div class="progress-line"><span class="k">AI 已建议</span><span class="v" id="p-sug">5</span></div>
+              <div class="progress-line"><span class="k">已采纳</span><span class="v" id="p-acc">0</span></div>
+              <div class="progress-line"><span class="k">已驳回</span><span class="v" id="p-rej">0</span></div>
+              <div class="progress-line"><span class="k">可入库</span><span class="v" id="p-ok">否</span></div>
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line-2);font-size:11.5px;line-height:1.65;color:var(--ink-3)">
+                <strong style="color:var(--ink-2)">规则：</strong>置信度低于 0.85 的字段标黄，必须人工核实原始资料；任何字段都不自动写库。
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="wb-foot">
+          <span id="ft5">人工：查供应商资料、翻检测报告、打电话确认</span>
+          <span id="fc5">已完成 0 / 5</span>
+        </div>
+      </div>
+
+      <div class="footnote">
+        <strong>为什么人工介入率不降：</strong>这是唯一一个「AI 不减少人工」的场景。主数据一旦写错，会顺着检索、报价、下单一路传下去。所以这里的 AI 只做一件事：<strong>把人从"找资料"变成"做判断"</strong>。
+        <span class="disclaimer">口径：字段完整率 41%→89%、耗时 15min→30s 为基于行业经验的推演值。置信度阈值 0.85 为演示用建议值，实际需按类目分别校准。</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         S06 · 需求预测 · 只给证据
+         ============================================================ -->
+    <section class="scene" data-scene="5">
+      <div class="scene-head">
+        <div class="eyebrow">Scenario 06 · 备货 · 反面案例</div>
+        <h2>这个场景，<br>我建议 AI 什么都不给。</h2>
+        <p class="sub">需求预测看起来是最该上 AI 的场景，但它是<em>风险最高、数据最不足</em>的那个：错一次就是压资金或断货。所以我把它排在 P3，并且明确设计成 <strong>「只给证据，不给结论」</strong> —— 模型输出事实，备多少由人拍板。</p>
+      </div>
+
+      <dl class="spec">
+        <div><dt>业务场景</dt><dd>备货计划 / 补货决策 / 库存资金占用</dd></div>
+        <div><dt>使用对象</dt><dd><strong>品类采购经理、供应链计划员</strong>（对资金结果负责）</dd></div>
+        <div><dt>核心痛点</dt><dd>长尾 SKU 历史数据稀疏；<strong>错一次代价是压资金或断货丢单</strong></dd></div>
+        <div><dt>AI 角色</dt><dd><strong>只给证据，不给建议量</strong> —— 结论由人下</dd></div>
+      </dl>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="k">决策依据准备耗时</div>
+          <div class="v"><span class="before">40 min</span><span class="arrow">→</span><span class="after">3 min</span></div>
+          <div class="note">拉多张表拼数据 → 证据包一次给全</div>
+        </div>
+        <div class="metric">
+          <div class="k">决策责任</div>
+          <div class="v"><span class="before">人</span><span class="arrow">→</span><span class="after">人</span></div>
+          <div class="note"><strong>不变</strong> —— 系统不承担备货责任</div>
+        </div>
+        <div class="metric">
+          <div class="k">模型输出</div>
+          <div class="v"><span class="before">建议量</span><span class="arrow">→</span><span class="after">0 个数字结论</span></div>
+          <div class="note">只输出事实、趋势、风险提示</div>
+        </div>
+      </div>
+
+      <div class="workbench" id="wb-6">
+        <div class="wb-head">
+          <span class="mode"><span class="dot" id="d-6"></span><span id="h-6">备货决策 · 人工拼表</span></span>
+          <span id="hm-6">MANUAL DATA WRANGLING</span>
+        </div>
+        <div class="wb-body">
+
+          <!-- 优化前：计划员手工拼数据 -->
+          <div class="before-only">
+            <div class="manual-grid" style="grid-template-columns:repeat(4,1fr)">
+              <div class="manual-card">
+                <div class="h">① 出库明细</div>
+                <div class="ln"><span>ERP 导出</span><span class="q">12 个月</span></div>
+                <div class="ln"><span>字段</span><span class="q">43 列</span></div>
+                <div class="ln"><span>需手工清洗</span><span class="q">是</span></div>
+              </div>
+              <div class="manual-card">
+                <div class="h">② 在途与库存</div>
+                <div class="ln"><span>WMS 导出</span><span class="q">当日快照</span></div>
+                <div class="ln"><span>可用/锁定</span><span class="q">需自算</span></div>
+              </div>
+              <div class="manual-card">
+                <div class="h">③ 交期记录</div>
+                <div class="ln"><span>采购系统</span><span class="q">近 6 次</span></div>
+                <div class="ln"><span>承诺 vs 实际</span><span class="q">手工比对</span></div>
+              </div>
+              <div class="manual-card">
+                <div class="h">④ 缺货损失</div>
+                <div class="ln"><span>客服工单</span><span class="q">翻聊天记录</span></div>
+                <div class="ln"><span>估算口径</span><span class="q">无统一</span></div>
+              </div>
+            </div>
+            <div class="manual-note">
+              计划员的实际动作：四个系统分别导出 → 在 Excel 里按 SKU 编码对齐 → 手工算波动系数 → 拍一个备货量 → 邮件报给品类经理。<br>
+              <strong>问题不在于慢（约 40 分钟），而在于「拍出来的量没有任何留痕」—— 年底问为什么压了这么多资金，谁也说不清依据。</strong>
+            </div>
+          </div>
+
+          <!-- 优化后：证据包，但不给建议量 -->
+          <div class="after-only">
+            <div class="refusal">
+              <div class="h">系统拒答：不给建议备货量</div>
+              <p>
+                该 SKU 近 12 个月出库波动系数 <strong class="mono">0.61</strong>，历史数据不足以支撑稳定预测；且备货决策直接影响资金占用与断货风险，属于<strong>不可逆的资金动作</strong>。<br>
+                按产品原则，本场景 AI 定位为 <strong>「只给证据」档</strong> —— 提供事实、趋势与风险，<strong>不输出建议备货数量</strong>，结论由计划员拍板。
+              </p>
+            </div>
+
+            <div class="evidence-pack">
+              <div class="ev-item">
+                <div class="k">近 12 月月均出库</div>
+                <div class="v">1,240<span class="u">件</span></div>
+                <div class="d">中位数 1,180 件，标准差 756 件</div>
+                <div class="spark">
+                  <i style="height:42%"></i><i style="height:58%"></i><i style="height:36%"></i>
+                  <i style="height:71%"></i><i style="height:49%"></i><i class="hi" style="height:96%"></i>
+                  <i style="height:33%"></i><i style="height:64%"></i><i style="height:45%"></i>
+                  <i style="height:52%"></i><i style="height:39%"></i><i style="height:61%"></i>
+                </div>
+              </div>
+              <div class="ev-item">
+                <div class="k">供应商交期</div>
+                <div class="v">21<span class="u">天</span></div>
+                <div class="d">近 6 次实际到货 18–34 天，2 次延期超 7 天</div>
+                <div style="margin-top:14px;font-family:var(--mono);font-size:10px;color:var(--ink-3);line-height:1.9">
+                  <div>承诺交期 · 21 天</div>
+                  <div>实际均值 · 24.6 天</div>
+                  <div style="color:var(--fail)">最大偏差 · +13 天</div>
+                </div>
+              </div>
+              <div class="ev-item">
+                <div class="k">当前库存与缺口</div>
+                <div class="v">380<span class="u">件</span></div>
+                <div class="d">可用库存 380 件，在途 0 件，安全库存阈值 500 件</div>
+                <div style="margin-top:14px;font-family:var(--mono);font-size:10px;line-height:1.9;color:var(--ink-3)">
+                  <div style="color:var(--fail)">低于安全库存 · 已触发预警</div>
+                  <div>近 30 天缺货次数 · 4 次</div>
+                  <div>缺货期间丢单估算 · 约 210 件</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="decision-box">
+              <div class="q">
+                备多少，由你决定。
+                <span>系统已提供全部事实与风险提示，但不给出建议数量 —— 这个决定涉及资金，责任在人。</span>
+              </div>
+              <div class="acts">
+                <button class="btn ghost sm" onclick="alert('演示：跳转至该 SKU 的历史出库明细（只读）')">查看完整出库明细</button>
+                <button class="btn sm" onclick="alert('演示：导出证据包 PDF，附决策留痕')">导出证据包</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="wb-foot">
+          <span id="ft6">人工：四个系统分别导出，Excel 手工对齐，约 40 分钟</span>
+          <span id="fc6">无决策留痕</span>
+        </div>
+      </div>
+
+      <div class="footnote">
+        <strong>为什么把最"性感"的场景做成反面案例：</strong>做 AI 产品最容易犯的错，是把能力说得无所不能。但真正让业务方敢用你的，是你能说清<strong>「这个场景我不做」</strong>。这个 P3 场景的设计，比任何一个 P0 场景都更能说明「不可逆动作」这四个字的重量。
+        <span class="disclaimer">口径：出库量、交期、库存数字均为演示用合成样本，非安赛瑞真实数据。波动系数 0.61、安全库存阈值 500 件为演示设定值。真实落地需先做 12 个月历史数据的稀疏性检验，再决定是否具备建模条件。</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   全局状态
+   ============================================================ */
+let isAfter = false;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ---------- 拨杆 ---------- */
+const sw = $('#switch');
+const sideA = $('#side-a'), sideB = $('#side-b');
+
+function applyMode(){
+  document.body.classList.toggle('after', isAfter);
+  sw.classList.toggle('after', isAfter);
+  sideA.classList.toggle('on-a', isAfter);
+  sideB.classList.toggle('on-b', !isAfter);
+
+  // 工作台表头随模式变
+  const heads = [
+    ['内部搜索台 · 单通道', 'KEYWORD ONLY', '内部搜索台 · 双路融合', 'HYBRID + RRF'],
+    ['应付对账台 · 人工比对', 'MANUAL REVIEW', '应付对账台 · 规则初审', 'RULE ENGINE · READ ONLY'],
+    ['客服工作台 · 关键词 FAQ', 'KEYWORD FAQ', '客服工作台 · 带引用问答', 'RAG · CITED'],
+    ['异常工单 · 人工查 SOP', 'MANUAL SOP LOOKUP', '异常工单 · SOP 检索', 'SOP RETRIEVAL'],
+    ['商品主数据 · 人工补录', 'MANUAL ENTRY', '商品主数据 · AI 建议 + 人审', 'SUGGEST · HUMAN CONFIRM'],
+    ['备货决策 · 人工拼表', 'MANUAL DATA WRANGLING', '证据包 · 只读', 'EVIDENCE ONLY · NO RECOMMENDATION']
+  ];
+  const cur = currentScene;
+  const h = heads[cur];
+  if (h){
+    const el = $('#h-' + (cur + 1));
+    const hm = $('#hm-' + (cur + 1));
+    if (el) el.textContent = isAfter ? h[2] : h[0];
+    if (hm) hm.textContent = isAfter ? h[3] : h[1];
+    const wb = $('#wb-' + (cur + 1));
+    if (wb) wb.classList.toggle('after', isAfter);
+    const dot = $('#d-' + (cur + 1));
+    if (dot) dot.classList.toggle('live', isAfter);
+  }
+
+  const foots = [
+    ['单通道：仅分词后精确匹配商品名与编号', '双路：关键词 + 向量，RRF 融合重排'],
+    ['人工：三张表 VLOOKUP 逐行比对，跨批次异常无法发现', '规则全量初审 0.4s，模型仅对 1 条分歧取证'],
+    ['关键词匹配：同义表述直接失配，答案无出处', '只读知识库 + 强制引用，未命中即拒答'],
+    ['人工：翻《仓储作业 SOP v5.2》第 4 章，或打电话问库内主管', 'SOP 检索：分步建议 + 每步标注依据条款'],
+    ['人工：查供应商资料、翻检测报告、打电话确认', 'AI 建议字段 + 置信度，人工逐条确认后才写库'],
+    ['人工：四个系统分别导出，Excel 手工对齐，约 40 分钟', '只读证据包 · 不写 ERP · 不产生采购建议单']
+  ];
+  const ft = $('#ft' + (cur + 1));
+  if (ft && foots[cur]) ft.textContent = isAfter ? foots[cur][1] : foots[cur][0];
+
+  const fcs = [
+    ['结果 N 条 · 目标 SKU 排第 3', '结果 N 条 · 目标 SKU 已置顶'],
+    ['需复核 8 / 8 行', '需复核 1 / 8 行 · 规则定性 4 条'],
+    ['命中率 1 / 3', '命中率 3 / 3 · 含 1 条主动拒答'],
+    ['当前 5 条待处置', '当前 5 条待处置 · 已生成 4 步建议'],
+    ['已完成 0 / 5', '已完成 0 / 5'],
+    ['人工拼 3 张表 · 40 min', '证据包 3 min · 不产生建议量']
+  ];
+  const fc = $('#fc' + (cur + 1));
+  if (fc && fcs[cur] && cur !== 0 && cur !== 4) fc.textContent = isAfter ? fcs[cur][1] : fcs[cur][0];
+
+  // 各场景按需初始化 / 重绘
+  if (cur === 0) runSearch();
+  if (cur === 2 && isAfter) initChat();
+  if (cur === 3) renderSop();
+  if (cur === 4) renderFill();
+}
+
+sw.addEventListener('click', () => { isAfter = !isAfter; applyMode(); });
+
+/* ---------- 场景切换 ---------- */
+let currentScene = 0;
+const meta = [
+  ['S01 · P0', '商品与参数混合检索', '对象：客服 / 采购 / 新入职销售'],
+  ['S02 · P0', '三单核对与异常标红', '对象：财务应付会计 / 采购跟单'],
+  ['S03 · P1', '客服知识库问答', '对象：客服坐席 / 区域销售'],
+  ['S04 · P1', '仓储异常处置助手', '对象：仓管员 / 库内主管'],
+  ['S05 · P2', '长尾品类数据补全', '对象：商品运营 / 上新专员'],
+  ['S06 · P3', '需求预测 · 只给证据', '对象：品类采购经理 / 供应链计划员']
+];
+
+function goScene(i){
+  currentScene = i;
+  $$('.scene').forEach((s, k) => s.classList.toggle('on', k === i));
+  $$('.nav-item').forEach((n, k) => n.classList.toggle('on', k === i));
+  const m = meta[i];
+  $('#tb-idx').textContent = m[0];
+  $('#tb-name').textContent = m[1];
+  $('#tb-obj').textContent = m[2];
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  applyMode();
+}
+$$('.nav-item').forEach(n => n.addEventListener('click', () => goScene(+n.dataset.go)));
+
+/* ============================================================
+   S01 · 混合检索
+   ============================================================ */
+const SKUS = [
+  { id:'24204', nm:'安赛瑞 带柄砂轮磨头（10个装）棕刚玉电磨头 锥形尖头型 6×30mm', cat:'研磨用品', kw:'磨头 棕刚玉 锥形 尖头 电磨头' },
+  { id:'24205', nm:'安赛瑞 带柄砂轮磨头（10个装）棕刚玉电磨头 圆柱型 6×16mm', cat:'研磨用品', kw:'磨头 棕刚玉 圆柱 电磨头' },
+  { id:'24212', nm:'安赛瑞 带柄砂轮磨头（10个装）铬刚玉电磨头 锥形尖头型 6×30mm', cat:'研磨用品', kw:'磨头 铬刚玉 锥形 尖头 电磨头' },
+  { id:'24203', nm:'安赛瑞 带柄砂轮磨头（10个装）棕刚玉电磨头 锥形尖头型 6×25mm', cat:'研磨用品', kw:'磨头 棕刚玉 锥形 尖头 电磨头' },
+  { id:'28703', nm:'安赛瑞 加绒乳胶清洁手套 防水防油劳保橡胶 厨房清洁防护 长30cm 1双装', cat:'手部防护', kw:'手套 乳胶 防水 防油 清洁 加绒' },
+  { id:'28702', nm:'安赛瑞 乳胶清洁手套 防水防油劳保橡胶手套 厨房清洁防护手套（长30cm） 1双装', cat:'手部防护', kw:'手套 乳胶 防水 防油 清洁' },
+  { id:'12600', nm:'安赛瑞 可折叠式低噪音平板小推车（载重150kg）搬运手推拉货车', cat:'搬运堆高设备', kw:'推车 平板 折叠 搬运 载重150kg' },
+  { id:'14316', nm:'安赛瑞 地板划线胶带（黄）黄色警示胶带 地板定位胶带 标识胶带', cat:'安全用品', kw:'胶带 警示 黄色 划线 定位' },
+  { id:'14324', nm:'安赛瑞 地板划线胶带（黄/黑）斑马胶带 警示胶带 黄黑胶带 舞台划线胶带', cat:'安全用品', kw:'胶带 警示 黄黑 斑马 划线' },
+  { id:'12453', nm:'安赛瑞 牛仔布袖套（10双装）加厚耐磨牛仔布套袖 劳保套袖 机械加工套袖', cat:'身体防护', kw:'袖套 牛仔布 耐磨 劳保' },
+  { id:'30500', nm:'安赛瑞 禁止烟火安全标识牌（禁止烟火）严禁烟火标识 3M不干胶', cat:'安全标识', kw:'标识牌 禁止烟火 安全标识 3M' },
+  { id:'300559', nm:'安赛瑞 点珠棉纱手套 防滑劳保手套 高密度纱线手套 本白 均码 1双装', cat:'手部防护', kw:'手套 棉纱 点珠 防滑 劳保' }
+];
+
+/* 同义词 / 单位归一化表 —— 模拟向量通道的语义能力 */
+const SYN = {
+  '圆柱形':['圆柱','圆柱型','柱形'],
+  '锥形':['锥型','尖头','锥状'],
+  '毫米':['mm','㎜'],
+  '公斤':['kg','千克'],
+  '长款':['长30cm','加长','长袖'],
+  '防油':['耐油','抗油'],
+  '食品':['食品级','接触食品'],
+  '黄黑':['斑马','黄/黑'],
+  '手套':['手部防护','劳保手套'],
+  '磨头':['电磨头','砂轮磨头','研磨'],
+  '推车':['平板车','手推车','搬运车']
+};
+
+function normalize(s){
+  return s.toLowerCase()
+    .replace(/毫米/g,'mm').replace(/㎜/g,'mm')
+    .replace(/公斤/g,'kg').replace(/千克/g,'kg')
+    .replace(/[（）()【】\[\]×x*]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+
+/* 通道 A：纯关键词（分词后精确匹配，不做同义/单位归一化）
+   —— 这是「优化前」的真实形态：能搜到，但排不对序，且同义词直接失配 */
+function tokenize(q){
+  // 粗分词：按空格/标点切，再按「品类尾词」切出前缀。
+  // 关键：形状词（圆柱形/锥形）不拆 —— 因为关键词通道恰恰是在这里失配的。
+  const CAT = ['电磨头','砂轮磨头','磨头','清洁手套','劳保手套','棉纱手套','手套','袖套',
+               '推车','平板车','胶带','标识牌','锁具','磨料'];
+  const base = q.trim().split(/[\s,，、]+/).filter(Boolean);
+  const out = new Set();
+  base.forEach(seg => {
+    const tail = CAT.find(w => seg.endsWith(w) && seg.length > w.length);
+    if (tail){
+      out.add(seg.slice(0, -tail.length)); // 前缀原词，不做同义归一化
+      out.add(tail);
+    } else {
+      out.add(seg);
+    }
+  });
+  return [...out].filter(Boolean);
+}
+
+function keywordRank(q){
+  const raw = q.trim();
+  if (!raw) return [];
+  const toks = tokenize(raw);
+  if (!toks.length) return [];
+  const scored = SKUS.map(s => {
+    const hay = s.nm + ' ' + s.kw + ' ' + s.id;
+    let hit = 0;
+    toks.forEach(t => { if (hay.includes(t)) hit++; });
+    // 整句精确命中额外加权（关键词搜索的典型行为）
+    if (hay.includes(raw)) hit += 3;
+    return { s, hit };
+  }).filter(x => x.hit > 0);
+  // 纯关键词排序：命中数相同时按 SKU 编码字典序（真实系统常见行为，无语义权重）
+  scored.sort((a, b) => b.hit - a.hit || a.s.id.localeCompare(b.s.id));
+  return scored.map((x, i) => ({ ...x.s, rank: i + 1, ch: 'kw', raw: x.hit }));
+}
+
+/* 通道 B：向量（同义扩展 + 单位归一化 + 模糊） */
+function vectorRank(q){
+  const nq = normalize(q);
+  if (!nq) return [];
+  // 展开同义词
+  const expand = new Set();
+  nq.split(/\s+/).filter(Boolean).forEach(t => {
+    expand.add(t);
+    Object.entries(SYN).forEach(([k, vs]) => {
+      if (t.includes(k) || k.includes(t)) { expand.add(k); vs.forEach(v => expand.add(normalize(v))); }
+    });
+  });
+  const toks = [...expand].filter(Boolean);
+  const scored = SKUS.map(s => {
+    const hay = normalize(s.nm + ' ' + s.kw + ' ' + s.id);
+    let score = 0;
+    toks.forEach(t => {
+      if (!t) return;
+      if (hay.includes(t)) score += t.length >= 2 ? 2 : 1;
+      // 模糊：去尾字匹配（圆柱形→圆柱）
+      else if (t.length >= 2 && hay.includes(t.slice(0, -1))) score += 1;
+    });
+    return { s, score };
+  }).filter(x => x.score >= 2);
+  scored.sort((a, b) => b.score - a.score);
+  return scored.map((x, i) => ({ ...x.s, rank: i + 1, ch: 'vec', raw: x.score }));
+}
+
+/* RRF 融合 */
+function rrf(q){
+  const kw = keywordRank(q), vec = vectorRank(q);
+  const K = 60;
+  const map = new Map();
+  const add = (list, tag) => list.forEach(it => {
+    const e = map.get(it.id) || { ...it, kwR: null, vecR: null, rrf: 0 };
+    if (tag === 'kw') e.kwR = it.rank; else e.vecR = it.rank;
+    e.rrf += 1 / (K + it.rank);
+    map.set(it.id, e);
+  });
+  add(kw, 'kw'); add(vec, 'vec');
+  const out = [...map.values()].sort((a, b) => b.rrf - a.rrf);
+  out.forEach((e, i) => e.rank = i + 1);
+  return out;
+}
+
+function renderResults(list, mode){
+  const box = $('#r1');
+  if (!list.length){
+    box.innerHTML = `<div class="result empty">NO MATCH · 该查询在商品名与编号中无精确命中<br><span style="color:var(--ink-4);font-size:10.5px;margin-top:8px;display:inline-block">→ 坐席此时会去翻电子目录册，平均 3–5 分钟</span></div>`;
+    $('#fc1').textContent = '结果 0 条';
+    return;
+  }
+  const top = list.slice(0, 8);
+  const expect = '24205'; // 用户真正想要的是圆柱型
+  box.innerHTML = top.map((r, i) => {
+    const isTarget = mode === 'hybrid' && i === 0 && r.id === expect;
+    const isWrongTop = mode === 'kw' && i === 0 && r.id !== expect;
+    return `
+    <div class="result ${isTarget ? 'hit' : ''}" style="${isWrongTop ? 'background:rgba(168,50,28,.045)' : ''}">
+      <div class="rank">${String(i + 1).padStart(2, '0')}</div>
+      <div>
+        <div class="nm">${r.nm}</div>
+        <div class="meta">
+          <span>${r.id}</span><span>${r.cat}</span>
+          ${isWrongTop ? '<span style="color:var(--fail)">← 排序第 1，但不是你要的圆柱型</span>' : ''}
+          ${isTarget ? '<span style="color:var(--accent)">← 正确答案，RRF 提到第 1</span>' : ''}
+          ${mode === 'hybrid' ? `<span>RRF ${r.rrf.toFixed(4)}</span>` : ''}
+        </div>
+      </div>
+      <div class="score">${mode === 'hybrid'
+        ? `KW ${r.kwR ? '#' + r.kwR : '—'} / VEC ${r.vecR ? '#' + r.vecR : '—'}`
+        : `HIT ${r.raw}`}</div>
+    </div>`;
+  }).join('');
+  $('#fc1').textContent = mode === 'hybrid'
+    ? `结果 ${list.length} 条 · 目标 SKU 已置顶`
+    : `结果 ${list.length} 条 · 目标 SKU 排第 ${(list.findIndex(x => x.id === expect) + 1) || '未命中'}`;
+}
+
+function renderFusion(q){
+  const kw = keywordRank(q), vec = vectorRank(q), fu = rrf(q);
+  const col = (title, list, cls) => `
+    <div>
+      <div class="ch">${title}</div>
+      ${list.length ? list.slice(0, 4).map(x =>
+        `<div class="row ${cls}"><span class="rk">#${x.rank}</span><span>${x.id}</span></div>`).join('')
+        : '<div class="row"><span class="rk">—</span><span>无召回</span></div>'}
+    </div>`;
+  $('#f1').innerHTML =
+    col('通道 A · 关键词 BM25', kw, '') +
+    col('通道 B · 向量语义', vec, '') +
+    `<div>
+      <div class="ch" style="color:var(--accent)">RRF 融合（k=60）</div>
+      ${fu.slice(0, 4).map(x =>
+        `<div class="row keep"><span class="rk">#${x.rank}</span><span>${x.id} · ${x.rrf.toFixed(4)}</span></div>`).join('')}
+    </div>`;
+}
+
+function runSearch(){
+  const q = $('#q1').value;
+  if (isAfter){
+    const list = rrf(q);
+    renderResults(list, 'hybrid');
+    renderFusion(q);
+  } else {
+    const list = keywordRank(q);
+    renderResults(list, 'kw');
+  }
+}
+
+$('#go1').addEventListener('click', runSearch);
+$('#q1').addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
+$$('.qchip[data-q]').forEach(c => c.addEventListener('click', () => {
+  $('#q1').value = c.dataset.q; runSearch();
+}));
+
+/* ============================================================
+   S02 · 三单核对
+   ============================================================ */
+const ORDERS = [
+  { id:'PO-2024-0871', sup:'苏州磨料', po:500, grn:500, inv:500, up:12.80, ip:12.80, rule:'pass', txt:'三单一致' },
+  { id:'PO-2024-0872', sup:'宁波劳保', po:200, grn:200, inv:200, up:45.00, ip:45.00, rule:'pass', txt:'三单一致' },
+  { id:'PO-2024-0873', sup:'苏州磨料', po:120, grn:120, inv:120, up:88.00, ip:88.00, rule:'fail', txt:'重复发票' },
+  { id:'PO-2024-0874', sup:'宁波劳保', po:300, grn:280, inv:300, up:15.50, ip:15.50, rule:'fail', txt:'入库短装 20' },
+  { id:'PO-2024-0875', sup:'上海标识', po:60, grn:60, inv:60, up:320.00, ip:352.00, rule:'fail', txt:'单价偏差 +10.0%' },
+  { id:'PO-2024-0876', sup:'温州包装', po:1000, grn:1000, inv:1000, up:2.35, ip:2.35, rule:'pass', txt:'三单一致' },
+  { id:'PO-2024-0877', sup:'广东五金', po:40, grn:40, inv:40, up:680.00, ip:680.00, rule:'fail', txt:'超期未对账 96 天' },
+  { id:'PO-2024-0878', sup:'温州包装', po:150, grn:150, inv:150, up:26.00, ip:26.00, rule:'pass', txt:'三单一致' }
+];
+
+const EVIDENCE = {
+  'PO-2024-0873': {
+    t: 'PO-2024-0873 · 重复发票',
+    l: [
+      ['L1 规则命中', '发票号 <strong>INV-2024-0612</strong> 在近 12 个月内已出现 2 次，金额与税额完全一致，判定为重复报销。', '规则库 R-07 · 发票号唯一性校验（全量兜底）'],
+      ['L2 OCR 票面', '发票代码 3100214130 · 发票号码 0612 · 开票日期 2024-11-08 · 价税合计 <strong>¥10,560.00</strong> · 销售方「苏州磨料有限公司」', 'OCR 结构化字段 · 票面原件可点开核对'],
+      ['L3 制度原文', '《费用报销管理办法》第 5.3 条：同一发票号码不得重复报销，系统应在提交环节自动拦截并转人工复核。', '制度知识库 · 2024-06 修订版 · 条款级切片']
+    ]
+  },
+  'PO-2024-0874': {
+    t: 'PO-2024-0874 · 入库短装',
+    l: [
+      ['L1 规则命中', '采购数量 300 件 / 入库 280 件，差异 <strong>20 件（−6.7%）</strong>，超出容差阈值 ±2%。', '规则库 R-03 · 三单数量一致性（容差 2%）'],
+      ['L2 OCR 票面', '入库单 GRN-2024-1108 · 实收 <strong>280</strong> 件 · 签收人 李某 · 备注栏手写「短装待补」', 'WMS 入库单据字段 · 签收备注已结构化'],
+      ['L3 制度原文', '《采购收货管理办法》第 3.4 条：实收数量少于订单数量超过 2% 的，应在 3 个工作日内向供应商发起短装补发或按实结算确认。', '制度知识库 · 2024-03 修订版']
+    ]
+  },
+  'PO-2024-0875': {
+    t: 'PO-2024-0875 · 单价偏差（唯一需模型取证项）',
+    l: [
+      ['L1 规则命中', '发票单价 ¥352.00 vs 采购单价 ¥320.00，偏差 <strong>+10.0%</strong>，超出阈值 ±3%。', '规则库 R-05 · 单价一致性（容差 3%）'],
+      ['L2 模型取证', '检索合同与调价单后发现：供应商于 <strong>2024-10-15</strong> 提交《价格调整申请单 PA-2024-031》，申请将单价由 ¥320.00 调至 ¥352.00，<strong>审批状态为「已批准」</strong>，生效日 2024-11-01。发票开票日 2024-11-12 在生效日之后。', '只读工具 ×3：合同库 / 调价单 / 审批流 · 模型无写权限'],
+      ['L3 制度原文', '《采购价格管理办法》第 4.2 条：供应商调价须提前 15 个工作日提交调价申请单并经采购总监审批；已批准调价自生效日起适用新价格，采购单应同步更新。', '制度知识库 · 2024-06 修订版 · 第 4 章']
+    ]
+  },
+  'PO-2024-0877': {
+    t: 'PO-2024-0877 · 超期未对账',
+    l: [
+      ['L1 规则命中', '发票开票日 2024-08-04，至今日 <strong>96 天</strong> 未完成对账，超出 90 天账期红线。', '规则库 R-11 · 账龄超期监控（T+90）'],
+      ['L2 OCR 票面', '发票号 INV-2024-0447 · 开票日期 <strong>2024-08-04</strong> · 价税合计 ¥31,416.00 · 付款条件「月结 90 天」', 'OCR 结构化字段 · 付款条件已抽取'],
+      ['L3 制度原文', '《应付账款管理办法》第 6.1 条：账龄超过 90 天未完成对账的应付款项，须由采购跟单书面说明原因并提交财务负责人复核。', '制度知识库 · 2024-01 修订版']
+    ]
+  }
+};
+
+function renderOrders(){
+  const tb = $('#tb2');
+  tb.innerHTML = ORDERS.map(o => {
+    const flag = o.rule !== 'pass';
+    const diff = o.grn !== o.po;
+    return `<tr class="${flag ? 'flagged' : ''}" data-id="${o.id}">
+      <td class="id">${o.id}</td>
+      <td class="muted">${o.sup}</td>
+      <td class="num">${o.po}</td>
+      <td class="num ${diff ? 'bad' : ''}">${o.grn}</td>
+      <td class="num">${o.inv}</td>
+      <td class="num">${o.up.toFixed(2)}</td>
+      <td class="num ${o.ip !== o.up ? 'bad' : ''}">${o.ip.toFixed(2)}</td>
+      <td><span class="tag ${flag ? 'fail' : 'pass'}">${o.txt}</span></td>
+    </tr>`;
+  }).join('');
+
+  tb.querySelectorAll('tr.flagged').forEach(tr => {
+    tr.addEventListener('click', () => {
+      tb.querySelectorAll('tr').forEach(x => x.classList.remove('sel'));
+      tr.classList.add('sel');
+      showEvidence(tr.dataset.id);
+    });
+  });
+}
+
+function showEvidence(id){
+  const e = EVIDENCE[id];
+  const box = $('#ev2');
+  if (!e) return;
+  $('#ev-title').textContent = e.t;
+  box.innerHTML = `
+    <div class="ev-head"><span>三层证据溯源</span><span>${e.t}</span></div>
+    ${e.l.map(([lvl, body, src]) => `
+      <div class="ev-layer">
+        <div class="lvl">${lvl}</div>
+        <div class="body">${body}<span class="src">${src}</span></div>
+      </div>`).join('')}
+    <div class="ev-layer" style="background:var(--paper-3)">
+      <div class="lvl" style="color:var(--ink-3)">处置</div>
+      <div class="body">
+        <strong>系统只给建议，不改任何单据状态。</strong>是否调整、是否联系供应商、是否放行，由财务在 ERP 内操作；本系统全程只读、无回写权限。
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   S03 · 客服问答
+   ============================================================ */
+const KB = {
+  '乳胶手套能接触食品吗': {
+    a: '该款乳胶清洁手套为<b>非食品接触级</b>产品，不建议用于直接接触食品的工序。若用于食品加工场景，需选用标注「食品接触级」并通过 GB 4806 系列检测的手套型号。',
+    src: '《产品合规手册 v7》第 3.2 节「手部防护类产品使用边界」· 2024-09 修订',
+    chips: ['GB 4806 食品接触材料', '手部防护 · 使用边界']
+  },
+  '交期多久': {
+    a: '常规现货商品<b>下单后 48 小时内发货</b>；非现货商品按供应商交期执行，下单页会显示预计到货日。8 大仓储中心就近发货，江浙沪一般次日达。',
+    src: '《订单与履约管理办法》第 2.1 条「现货与非现货交期口径」· 2024-05 修订',
+    chips: ['48h 现货速达', '8 大仓储中心']
+  },
+  '能开专票吗': {
+    a: '<b>可以开增值税专用发票。</b>下单时在「发票信息」处选择「增值税专用发票」并填写完整开票资料（名称、税号、地址电话、开户行及账号），发票随货或单独寄出。',
+    src: '《开票与税务管理办法》第 1.3 条「专票开具条件与资料要求」· 2024-02 修订',
+    chips: ['增值税专用发票', '开票资料要求']
+  }
+};
+
+function initChat(){
+  const box = $('#chat3');
+  if (box.dataset.done) return;
+  box.dataset.done = '1';
+  box.innerHTML = '';
+  addMsg('user', '乳胶手套能接触食品吗');
+  setTimeout(() => addMsgAI('乳胶手套能接触食品吗'), 420);
+}
+
+function addMsg(who, text){
+  const box = $('#chat3');
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.innerHTML = `<div class="av">${who === 'user' ? '客' : 'AI'}</div><div class="bubble">${text}</div>`;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+  return d;
+}
+
+function addMsgAI(q){
+  const box = $('#chat3');
+  const hit = KB[q];
+  const d = document.createElement('div');
+
+  if (!hit){
+    d.className = 'msg ai refused';
+    d.innerHTML = `
+      <div class="av">AI</div>
+      <div class="bubble">
+        <b>未在知识库中检索到相关内容，无法回答。</b><br>
+        该问题超出当前知识库覆盖范围（产品合规 / 履约 / 开票 / 售后）。为避免给出无依据的结论，系统选择拒答。
+        <div style="margin-top:10px;font-family:var(--mono);font-size:10px;color:var(--ink-3);line-height:1.8">
+          检索动作：双路召回 Top-8 → RRF 融合 → 最高相关度 0.31（阈值 0.72）<br>
+          建议：转人工坐席，或提交知识片补充申请
+        </div>
+      </div>`;
+  } else {
+    d.className = 'msg ai';
+    const cid = 'c' + Math.random().toString(36).slice(2, 8);
+    d.innerHTML = `
+      <div class="av">AI</div>
+      <div class="bubble">
+        ${hit.a}
+        <div><button class="cite" data-cite="${cid}">引用 · ${hit.chips[0]}</button></div>
+        <div class="cite-src" id="${cid}">
+          <span class="st">来源原文</span>
+          ${hit.src}<br>
+          <span style="color:var(--ink-4);font-family:var(--mono);font-size:10px;margin-top:6px;display:inline-block">相关度 0.91 · 知识片版本 2024-09 · 可点开核对全文</span>
+        </div>
+      </div>`;
+  }
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+
+  d.querySelectorAll('.cite').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const src = document.getElementById(btn.dataset.cite);
+      src.classList.toggle('open');
+    });
+  });
+}
+
+function sendQ3(){
+  const q = $('#q3').value.trim();
+  if (!q) return;
+  addMsg('user', q);
+  $('#q3').value = '';
+  setTimeout(() => addMsgAI(q), 420);
+}
+$('#go3').addEventListener('click', sendQ3);
+$('#q3').addEventListener('keydown', e => { if (e.key === 'Enter') sendQ3(); });
+$$('.qchip[data-q3]').forEach(c => c.addEventListener('click', () => {
+  $('#q3').value = c.dataset.q3; sendQ3();
+}));
+
+/* ============================================================
+   S04 · 仓储异常
+   ============================================================ */
+const EXC = [
+  {
+    id:'EX-2401', t:'库位混放', sku:'24204 / 24205', loc:'A-03-12', lv:'高',
+    m:['混放 2 个 SKU','影响拣货准确率'],
+    sop:[
+      ['立即隔离', '将 A-03-12 库位冻结，禁止拣货作业，挂「待整理」标识牌。', 'SOP v5.2 · 第 4.1 条 库位异常处置'],
+      ['分拣归位', '按商品编码 24204（6×30mm 锥形）与 24205（6×16mm 圆柱）分拣，分别移至 A-03-14 与 A-03-15 独立库位。', 'SOP v5.2 · 第 4.1.2 条'],
+      ['核对差异', '盘点两 SKU 实物数量与系统账面数，差异超 2% 提交《库存差异报告》。', 'SOP v5.2 · 第 4.3 条 盘点差异处理'],
+      ['根因登记', '在 WMS 登记混放原因（本次为同批次上架未按编码分区），纳入月度库位健康度考核。', 'SOP v5.2 · 第 4.5 条 异常根因归档']
+    ]
+  },
+  {
+    id:'EX-2402', t:'缺货预警', sku:'300559 棉纱手套', loc:'B-01-05', lv:'高',
+    m:['可用 0 件','在途 800 件'],
+    sop:[
+      ['冻结承诺库存', '该 SKU 可用库存为 0，立即在前端下架或标注「预售」，避免超卖。', 'SOP v5.2 · 第 5.2 条 缺货处置'],
+      ['确认在途', '核对在途 800 件的预计到货日，与销售同步可承诺交期。', 'SOP v5.2 · 第 5.2.3 条'],
+      ['触发补货', '若在途到货日晚于安全库存耗尽日，提交紧急补货申请。', 'SOP v5.2 · 第 5.4 条 补货触发条件'],
+      ['通知相关方', '同步区域销售与客服，更新话术模板中的交期口径。', 'SOP v5.2 · 第 5.6 条 缺货信息同步']
+    ]
+  },
+  {
+    id:'EX-2403', t:'超期未动销', sku:'5D00732 玻璃柜锁', loc:'C-02-08', lv:'中',
+    m:['库龄 420 天','占用资金 ¥18.4k'],
+    sop:[
+      ['核验可售性', '确认商品状态正常、包装完好、无质量风险，仍可正常销售。', 'SOP v5.2 · 第 6.1 条 呆滞品处置'],
+      ['促销评估', '库龄超 365 天的 SKU 进入促销池，由品类运营评估折扣方案。', 'SOP v5.2 · 第 6.2 条 促销池准入'],
+      ['退货协商', '若促销无效，与供应商协商退货或换货，评估退货成本。', 'SOP v5.2 · 第 6.4 条 退换货协商'],
+      ['计提准备', '库龄超 540 天仍未处置的，按财务制度计提存货跌价准备。', 'SOP v5.2 · 第 6.6 条 跌价计提']
+    ]
+  },
+  {
+    id:'EX-2404', t:'外箱破损', sku:'14316 警示胶带', loc:'D-01-03', lv:'中',
+    m:['破损 12 卷','待质检判定'],
+    sop:[
+      ['拍照留证', '对破损外箱与内物拍照不少于 3 张，上传工单附件。', 'SOP v5.2 · 第 7.1 条 破损处置'],
+      ['质检判定', '由质检判定是否影响使用：不影响则转「B 品」折价销售，影响则报废。', 'SOP v5.2 · 第 7.2 条 破损分级'],
+      ['责任追溯', '调取卸货监控与签收单，判定为运输破损还是入库前破损，走相应索赔流程。', 'SOP v5.2 · 第 7.3 条 破损责任认定'],
+      ['账务处理', '按判定结果在 WMS 做库存状态变更，同步财务做损失确认。', 'SOP v5.2 · 第 7.5 条 破损账务处理']
+    ]
+  },
+  {
+    id:'EX-2405', t:'临期预警', sku:'28702 乳胶手套', loc:'A-05-02', lv:'低',
+    m:['效期剩余 45 天','数量 240 双'],
+    sop:[
+      ['标记临期', '效期剩余 ≤ 60 天的批次打「临期」标签，优先出库（FEFO）。', 'SOP v5.2 · 第 8.1 条 效期管理'],
+      ['优先分配', 'WMS 拣货策略调整为「先到期先出」，优先分配该批次。', 'SOP v5.2 · 第 8.2 条 FEFO 拣货规则'],
+      ['促销去化', '剩余 ≤ 30 天仍未去化的，进入临期促销池。', 'SOP v5.2 · 第 8.4 条 临期促销'],
+      ['到期处理', '到期后立即冻结、禁止出库，按报废流程处理并登记。', 'SOP v5.2 · 第 8.6 条 到期报废']
+    ]
+  }
+];
+
+let curExc = 0;
+
+function renderExc(){
+  const list = $('#exc4');
+  list.innerHTML = EXC.map((e, i) => `
+    <button class="exc-item ${i === curExc ? 'on' : ''}" data-e="${i}">
+      <div class="top">
+        <span class="t">${e.t}</span>
+        <span class="tag ${e.lv === '高' ? 'fail' : e.lv === '中' ? 'warn' : 'mute'}">${e.lv}</span>
+      </div>
+      <div class="m"><span>${e.id}</span><span>${e.loc}</span></div>
+      <div class="m" style="color:var(--ink-3)">${e.m.join(' · ')}</div>
+    </button>`).join('');
+
+  list.querySelectorAll('.exc-item').forEach(b => {
+    b.addEventListener('click', () => { curExc = +b.dataset.e; renderExc(); renderSop(); });
+  });
+}
+
+function renderSop(){
+  const e = EXC[curExc];
+  const box = $('#sop4');
+
+  if (!isAfter){
+    box.innerHTML = `
+      <div class="sop">
+        <div class="sop-head">
+          <span class="tt">${e.t} · ${e.id}</span>
+          <span class="tag mute">待人工处置</span>
+        </div>
+        <div style="padding:26px 20px;text-align:center">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--ink-4);line-height:2;letter-spacing:.04em">
+            当前动作：翻《仓储作业 SOP v5.2》纸质手册 / 共享盘 PDF<br>
+            → 找到对应章节（平均 8–15 分钟）<br>
+            → 不确定时打电话问库内主管（平均再等 10 分钟）<br>
+            → 处置口径因人而异
+          </div>
+          <div style="margin-top:22px;font-family:var(--mono);font-size:10px;color:var(--ink-4);letter-spacing:.1em;text-transform:uppercase">
+            NO STRUCTURED GUIDANCE
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="sop">
+      <div class="sop-head">
+        <span class="tt">${e.t} · ${e.id}</span>
+        <span class="tag accent">SOP 检索命中 · 4 步</span>
+      </div>
+      <div style="padding:11px 15px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.06em">
+        SKU ${e.sku} · 库位 ${e.loc} · 依据 SOP v5.2（2024-09 版）
+      </div>
+      ${e.sop.map(([t, c, ref], i) => `
+        <div class="sop-step">
+          <div class="n">${String(i + 1).padStart(2, '0')}</div>
+          <div class="c"><strong>${t}</strong> —— ${c}<span class="ref">依据 · ${ref}</span></div>
+        </div>`).join('')}
+      <div style="padding:12px 15px;background:var(--paper-3);font-family:var(--mono);font-size:10px;color:var(--ink-3);line-height:1.8">
+        系统只给建议，不执行任何 WMS 操作。处置动作由仓管员在系统内完成，处置结果回写工单留痕。
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   S05 · 数据补全
+   ============================================================ */
+const FIELDS = [
+  { k:'材质', miss:'未填写', sug:'棕刚玉（Al₂O₃）', conf:.96, src:'供应商检测报告 SK-2409-114' },
+  { k:'适用转速', miss:'未填写', sug:'≤ 35,000 rpm', conf:.91, src:'厂商规格书 · 棕刚玉磨头系列' },
+  { k:'最高线速度', miss:'未填写', sug:'≤ 50 m/s', conf:.88, src:'GB/T 2494 磨具安全规则' },
+  { k:'包装规格', miss:'未填写', sug:'10 个 / 盒', conf:.99, src:'商品名「（10个装）」+ 历史订单' },
+  { k:'安全认证', miss:'未填写', sug:'符合 GB/T 2494', conf:.72, src:'推断 · 需人工核实检测报告原件' }
+];
+
+let fillState = {};
+
+function renderFill(){
+  const tb = $('#ftab5');
+  tb.innerHTML = FIELDS.map((f, i) => {
+    const st = fillState[i];
+    let cell;
+    if (st === 'acc') cell = `<span class="accepted">✓ 已采纳 · ${f.sug}</span>`;
+    else if (st === 'rej') cell = `<span class="rejected">已驳回 · 转人工核实</span>`;
+    else if (isAfter){
+      const low = f.conf < 0.85;
+      cell = `
+        <div class="suggest" style="${low ? 'border-color:var(--warn);background:rgba(168,115,15,.08)' : ''}">
+          <span class="v" style="${low ? 'color:var(--warn)' : ''}">${f.sug}</span>
+          <span class="conf">
+            <span class="conf-bar"><i style="width:${f.conf * 100}%;${low ? 'background:var(--warn)' : ''}"></i></span>
+            ${f.conf.toFixed(2)}
+          </span>
+          <span class="acts">
+            <button class="icon-btn yes" data-acc="${i}" title="采纳">✓</button>
+            <button class="icon-btn" data-rej="${i}" title="驳回">×</button>
+          </span>
+        </div>
+        <div style="font-family:var(--mono);font-size:9.5px;color:var(--ink-4);margin-top:6px;letter-spacing:.03em">
+          来源 · ${f.src}${low ? ' <span style="color:var(--warn)">· 置信度低于 0.85，必须核实</span>' : ''}
+        </div>`;
+    } else {
+      cell = `<span class="val missing">${f.miss}</span>
+        <div style="font-family:var(--mono);font-size:9.5px;color:var(--ink-4);margin-top:5px">需查供应商资料 / 检测报告</div>`;
+    }
+    return `<tr><td>${f.k}</td><td>${cell}</td></tr>`;
+  }).join('');
+
+  tb.querySelectorAll('[data-acc]').forEach(b => b.addEventListener('click', () => {
+    fillState[+b.dataset.acc] = 'acc'; renderFill();
+  }));
+  tb.querySelectorAll('[data-rej]').forEach(b => b.addEventListener('click', () => {
+    fillState[+b.dataset.rej] = 'rej'; renderFill();
+  }));
+
+  const acc = Object.values(fillState).filter(v => v === 'acc').length;
+  const rej = Object.values(fillState).filter(v => v === 'rej').length;
+  const el = id => document.getElementById(id);
+  if (el('p-acc')) el('p-acc').textContent = acc;
+  if (el('p-rej')) el('p-rej').textContent = rej;
+  if (el('p-ok')) el('p-ok').textContent = acc + rej === FIELDS.length && rej === 0 ? '是' : '否';
+  if (el('p-ok')) el('p-ok').style.color = (acc + rej === FIELDS.length && rej === 0) ? 'var(--pass)' : 'var(--ink)';
+  if (el('fc5')) el('fc5').textContent = `已完成 ${acc + rej} / ${FIELDS.length}`;
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+renderOrders();
+renderExc();
+renderSop();
+renderFill();
+runSearch();
+
+/* 键盘：← → 切场景 */
+addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea')) return;
+  if (e.key === 'ArrowRight' && currentScene < 5) goScene(currentScene + 1);
+  if (e.key === 'ArrowLeft' && currentScene > 0) goScene(currentScene - 1);
+});
+</script>
+</body>
+</html>

@@ -57,7 +57,7 @@ const product = defineCollection({
 // take their state from it — and `order` decides the reading order of the parts.
 const projectSchema = ({ image }: SchemaContext) =>
   entrySchema({ image }).extend({
-    status: z.enum(['ongoing', 'shipped', 'paused', 'oss']).optional(),
+    status: z.enum(['demo', 'ongoing', 'shipped', 'paused', 'oss']).optional(),
     role: z.string().optional(),
     period: z.string().optional(),
     stack: z.array(z.string()).default([]),
