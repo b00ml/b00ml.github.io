@@ -151,7 +151,7 @@ body::after{
 }
 
 /* ---------- 物理拨杆开关 ---------- */
-.switch{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.switch{display:flex;align-items:center;gap:12px;flex-shrink:0;position:relative}
 .switch .side{
   font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ink-4);transition:color .2s ease;
@@ -170,6 +170,60 @@ body::after{
 }
 .switch-track.after{background:var(--accent);border-color:var(--accent-deep)}
 .switch-track.after .knob{transform:translateX(29px);background:var(--paper)}
+
+/* 未点过开关时，用一圈呼吸光把注意力引过来 */
+.switch.nudge .switch-track{
+  animation:switchNudge 2.2s cubic-bezier(.4,0,.2,1) 6;
+}
+@keyframes switchNudge{
+  0%,58%,100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}
+  72%{box-shadow:0 0 0 5px rgba(var(--accent-rgb),.28)}
+  86%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}
+}
+.switch.nudge .switch-track .knob{animation:knobNudge 2.2s cubic-bezier(.4,0,.2,1) 6}
+@keyframes knobNudge{
+  0%,58%,100%{transform:translateX(0)}
+  64%{transform:translateX(6px)}
+  72%{transform:translateX(0)}
+  80%{transform:translateX(4px)}
+  88%{transform:translateX(0)}
+}
+.switch.nudge .switch-track.after .knob,
+.switch.nudge .switch-track.after{animation:none}
+
+/* 开关下方的常驻小字提示 */
+.switch-col{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.switch-cap{
+  font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--accent);white-space:nowrap;
+  transition:opacity .3s ease;
+}
+.switch-cap.cap-gone{opacity:0}
+
+/* ---------- 工作台内的模式提示条（主入口，不靠找开关） ---------- */
+.mode-hint{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:11px 14px;margin-bottom:16px;
+  background:var(--accent-soft);border-left:3px solid var(--accent);
+}
+.mode-hint .mh-lead{
+  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+  font-family:var(--sans);font-size:12.5px;line-height:1.5;color:var(--ink);
+}
+.mode-hint .mh-lead b{font-weight:600}
+.mode-hint .mh-lead span{color:var(--ink-3)}
+.mode-hint .mh-btn{
+  margin-left:auto;border:1.5px solid var(--accent-deep);
+  background:var(--accent);color:#fff;
+  padding:7px 14px;font-family:var(--mono);font-size:10px;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
+  transition:background .16s ease;white-space:nowrap;
+}
+.mode-hint .mh-btn:hover{background:var(--accent-deep)}
+.mode-hint .mh-btn .ar{font-size:12px;margin:0 2px}
+body.after .mode-hint{background:transparent;border-left-color:var(--line-2)}
+body.after .mode-hint .mh-btn{background:transparent;color:var(--ink-2);border-color:var(--line-2)}
+body.after .mode-hint .mh-btn:hover{background:var(--paper-3);color:var(--ink)}
 
 /* ============================================================
    场景容器
@@ -669,6 +723,10 @@ body.after .fusion.after-only{display:grid}
 /* ============================================================
    响应式
    ============================================================ */
+/* 系统开了「减少动态效果」时，引导光与过渡全部停掉 */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
 @media(max-width:1080px){
   :root{--rail:0px}
   .shell{grid-template-columns:1fr}
@@ -769,12 +827,15 @@ body.after .fusion.after-only{display:grid}
         <span class="name" id="tb-name">商品与参数混合检索</span>
         <span class="obj" id="tb-obj">对象：客服 / 采购 / 新入职销售</span>
       </div>
-      <div class="switch">
-        <span class="side on-b" id="side-b">优化前</span>
-        <button class="switch-track" id="switch" aria-label="切换优化前/优化后">
-          <span class="knob"></span>
-        </button>
-        <span class="side" id="side-a">优化后</span>
+      <div class="switch-col">
+        <div class="switch nudge" id="switch-wrap">
+          <span class="side on-b" id="side-b">优化前</span>
+          <button class="switch-track" id="switch" aria-label="切换优化前/优化后">
+            <span class="knob"></span>
+          </button>
+          <span class="side" id="side-a">优化后</span>
+        </div>
+        <span class="switch-cap" id="switch-cap">↔ 点击切换对照</span>
       </div>
     </div>
 
@@ -1345,18 +1406,63 @@ body.after .fusion.after-only{display:grid}
    全局状态
    ============================================================ */
 let isAfter = false;
+/** 读者是否亲手切过一次；切过之后提示就该退场，不再打扰。 */
+let hasFlipped = false;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* ---------- 拨杆 ---------- */
 const sw = $('#switch');
+const swWrap = $('#switch-wrap');
+const switchCap = $('#switch-cap');
 const sideA = $('#side-a'), sideB = $('#side-b');
+
+/* 在每个人工/优化对照的工作台顶部放一条模式提示，
+   这样读者不用先发现右上角的拨杆，也能看见「这里可以切」。 */
+function mountHints(){
+  $$('.wb-body').forEach((body) => {
+    const hint = document.createElement('div');
+    hint.className = 'mode-hint';
+    hint.innerHTML =
+      '<span class="mh-lead"><b data-h-lead></b><span data-h-sub></span></span>' +
+      '<button class="mh-btn" type="button" data-flip><span data-h-btn></span></button>';
+    body.insertBefore(hint, body.firstChild);
+  });
+  $$('[data-flip]').forEach((btn) => {
+    btn.addEventListener('click', () => { isAfter = !isAfter; hasFlipped = true; applyMode(); });
+  });
+}
+
+function syncHints(){
+  $$('.mode-hint').forEach((hint) => {
+    const lead = hint.querySelector('[data-h-lead]');
+    const sub = hint.querySelector('[data-h-sub]');
+    const btn = hint.querySelector('[data-h-btn]');
+    if (!lead) return;
+    if (isAfter){
+      lead.textContent = '现在的状态：AI 介入后';
+      sub.textContent = '想看人工流程怎么做的？切回去对照';
+      btn.innerHTML = '<span class="ar">←</span> 切回「优化前」';
+    } else {
+      lead.textContent = '你正在看「人工流程」';
+      sub.textContent = '同样的任务，AI 介入之后是什么样？';
+      btn.innerHTML = '切到「优化后」 <span class="ar">→</span>';
+    }
+  });
+}
 
 function applyMode(){
   document.body.classList.toggle('after', isAfter);
   sw.classList.toggle('after', isAfter);
   sideA.classList.toggle('on-a', isAfter);
   sideB.classList.toggle('on-b', !isAfter);
+  syncHints();
+
+  // 读者一旦切过，就不再需要那圈呼吸光和小字
+  if (hasFlipped){
+    if (swWrap) swWrap.classList.remove('nudge');
+    if (switchCap) switchCap.classList.add('cap-gone');
+  }
 
   // 工作台表头随模式变
   const heads = [
@@ -1409,7 +1515,7 @@ function applyMode(){
   if (cur === 4) renderFill();
 }
 
-sw.addEventListener('click', () => { isAfter = !isAfter; applyMode(); });
+sw.addEventListener('click', () => { isAfter = !isAfter; hasFlipped = true; applyMode(); });
 
 /* ---------- 场景切换 ---------- */
 let currentScene = 0;
@@ -2012,6 +2118,8 @@ renderExc();
 renderSop();
 renderFill();
 runSearch();
+mountHints();
+applyMode();
 
 /* 键盘：← → 切场景 */
 addEventListener('keydown', e => {

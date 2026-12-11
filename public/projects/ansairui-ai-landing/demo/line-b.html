@@ -153,6 +153,47 @@ body::after{
 .mode-switch button.on{background:var(--accent);color:#fff}
 .mode-switch button:not(.on):hover{color:var(--txt);background:rgba(255,255,255,.05)}
 
+/* 切换器下方的小字 + 未切过时的呼吸光 */
+.mode-col{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.mode-cap{
+  font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--accent-2);white-space:nowrap;
+  transition:opacity .3s ease;
+}
+.mode-cap.cap-gone{opacity:0}
+.mode-switch.nudge{border-color:var(--accent);animation:modeNudge 2.2s cubic-bezier(.4,0,.2,1) 6}
+@keyframes modeNudge{
+  0%,58%,100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}
+  72%{box-shadow:0 0 0 5px rgba(var(--accent-rgb),.3)}
+  86%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}
+}
+
+/* ---------- 工作台内的模式提示条（主入口） ---------- */
+.mode-hint{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:11px 14px;margin-bottom:16px;
+  background:rgba(var(--accent-rgb),.11);
+  border-left:3px solid var(--accent);
+}
+.mode-hint .mh-lead{
+  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+  font-family:var(--sans);font-size:12.5px;line-height:1.5;color:var(--txt);
+}
+.mode-hint .mh-lead b{font-weight:700}
+.mode-hint .mh-lead span{color:var(--txt-3)}
+.mode-hint .mh-btn{
+  margin-left:auto;border:1px solid var(--accent);
+  background:var(--accent);color:#fff;
+  padding:7px 14px;font-family:var(--mono);font-size:10px;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
+  transition:background .16s ease;white-space:nowrap;
+}
+.mode-hint .mh-btn:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.mode-hint .mh-btn .ar{font-size:12px;margin:0 2px}
+body.agent .mode-hint{background:transparent;border-left-color:var(--line-2)}
+body.agent .mode-hint .mh-btn{background:transparent;color:var(--txt-2);border-color:var(--line-2)}
+body.agent .mode-hint .mh-btn:hover{background:rgba(255,255,255,.07);color:var(--txt)}
+
 /* ============================================================
    场景
    ============================================================ */
@@ -585,6 +626,10 @@ body.agent .orchestration.agent-only{display:grid}
 /* ============================================================
    响应式
    ============================================================ */
+/* 系统开了「减少动态效果」时，引导光与过渡全部停掉 */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
 @media(max-width:1080px){
   :root{--rail:0px}
   .shell{grid-template-columns:1fr}
@@ -671,9 +716,12 @@ body.agent .orchestration.agent-only{display:grid}
         <span class="name" id="tb-name">选品</span>
         <span class="obj" id="tb-obj">对象：品类运营 / 跨境买手</span>
       </div>
-      <div class="mode-switch">
-        <button id="m-manual" class="on">人工流程</button>
-        <button id="m-agent">Agent 自主</button>
+      <div class="mode-col">
+        <div class="mode-switch" id="mode-switch">
+          <button id="m-manual" class="on">人工流程</button>
+          <button id="m-agent">Agent 自主</button>
+        </div>
+        <span class="mode-cap" id="mode-cap">↔ 点击右边看 Agent 怎么跑</span>
       </div>
     </div>
 
@@ -1182,6 +1230,7 @@ body.agent .orchestration.agent-only{display:grid}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 let isAgent = false;
+let hasFlipped = false;
 let cur = 0;
 
 /* ============================================================
@@ -1225,10 +1274,57 @@ const FOOTS = [
   ['人工：8 平台分别导出，抽检 12%', '可追回差异未发现', 'Agent：全量逐行核对 + 差异归因 + 起草索赔', '覆盖 100% · 可追回 3.2%']
 ];
 
+/* 每个人工/Agent 对照的工作台顶部放一条模式提示，
+   读者不必先发现右上角的切换器，也能看见「这里可以切」。 */
+function mountHints(){
+  $$('.wb-body').forEach((body) => {
+    const hint = document.createElement('div');
+    hint.className = 'mode-hint';
+    hint.innerHTML =
+      '<span class="mh-lead"><b data-h-lead></b><span data-h-sub></span></span>' +
+      '<button class="mh-btn" type="button" data-flip><span data-h-btn></span></button>';
+    body.insertBefore(hint, body.firstChild);
+  });
+  $$('[data-flip]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      isAgent = !isAgent;
+      hasFlipped = true;
+      applyMode();
+    });
+  });
+}
+
+function syncHints(){
+  $$('.mode-hint').forEach((hint) => {
+    const lead = hint.querySelector('[data-h-lead]');
+    const sub = hint.querySelector('[data-h-sub]');
+    const btn = hint.querySelector('[data-h-btn]');
+    if (!lead) return;
+    if (isAgent){
+      lead.textContent = '现在由 Agent 接管';
+      sub.textContent = '点「▶ 运行」看它自己把这一步跑完';
+      btn.innerHTML = '<span class="ar">←</span> 切回「人工流程」';
+    } else {
+      lead.textContent = '你正在看「人工流程」';
+      sub.textContent = '同一件事，Agent 自主跑完是什么样？';
+      btn.innerHTML = '切到「Agent 自主」 <span class="ar">→</span>';
+    }
+  });
+}
+
 function applyMode(){
   document.body.classList.toggle('agent', isAgent);
   $('#m-manual').classList.toggle('on', !isAgent);
   $('#m-agent').classList.toggle('on', isAgent);
+  syncHints();
+
+  // 读者切过之后，小字与呼吸光都退场
+  if (hasFlipped){
+    const ms = $('#mode-switch');
+    if (ms) ms.classList.remove('nudge');
+    const cap = $('#mode-cap');
+    if (cap) cap.classList.add('cap-gone');
+  }
 
   const h = HEADS[cur];
   $('#h' + (cur + 1)).textContent = isAgent ? h[2] : h[0];
@@ -1244,8 +1340,8 @@ function applyMode(){
   if (isAgent) initOrch(cur);
 }
 
-$('#m-manual').addEventListener('click', () => { isAgent = false; applyMode(); });
-$('#m-agent').addEventListener('click', () => { isAgent = true; applyMode(); });
+$('#m-manual').addEventListener('click', () => { isAgent = false; hasFlipped = true; applyMode(); });
+$('#m-agent').addEventListener('click', () => { isAgent = true; hasFlipped = true; applyMode(); });
 
 /* ============================================================
    编排图
@@ -1794,6 +1890,7 @@ addEventListener('keydown', e => {
 });
 
 /* 初始化 */
+mountHints();
 applyMode();
 </script>
 </body>
